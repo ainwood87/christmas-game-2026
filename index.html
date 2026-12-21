@@ -48,6 +48,7 @@
   @keyframes shake { 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)} }
   .shake { animation: shake .3s; }
 
+  #icon, #icon2, #icon3, #icon4, #icon5, #icon6, #icon7 { overflow-wrap: anywhere; line-height: 1.2; font-size: 12px !important; width: 104px !important; }
   #icon { position: fixed; top: 20px; left: 20px; width: 90px; text-align: center; cursor: pointer;
     font-size: 14px; color: #e6edf3; padding: 6px; border-radius: 6px; user-select: none; }
   #icon:hover, #icon:focus { background: #ffffff22; outline: none; }
@@ -71,7 +72,7 @@
   #icon5 .ico { font-size: 46px; }
   #fishHud { background: #21262d; padding: 8px 12px; font-size: 14px; text-align: left; }
   #fs { display: block; width: 100%; image-rendering: pixelated; touch-action: none; background: #4c9a2a; }
-  #icon6 { position: fixed; top: 20px; left: 120px; width: 90px; text-align: center; cursor: pointer;
+  #icon6 { position: fixed; top: 20px; left: 140px; width: 90px; text-align: center; cursor: pointer;
     font-size: 14px; padding: 6px; border-radius: 6px; user-select: none; }
   #icon6:hover, #icon6:focus { background: #ffffff22; outline: none; }
   #icon6 .ico { font-size: 46px; }
@@ -84,6 +85,12 @@
   #songbook .g { display: inline-block; min-width: 14px; text-align: center; font-weight: bold; color: #ffd23f; }
   #songbook .g.a { color: #4aa3ff; }
   #oc { display: block; width: 100%; background: #0b1530; touch-action: none; cursor: pointer; }
+  #icon7 { position: fixed; top: 120px; left: 140px; width: 90px; text-align: center; cursor: pointer;
+    font-size: 14px; padding: 6px; border-radius: 6px; user-select: none; }
+  #icon7:hover, #icon7:focus { background: #ffffff22; outline: none; }
+  #icon7 .ico { font-size: 46px; }
+  #kkHud { background: #21262d; padding: 8px 12px; font-size: 13px; text-align: left; }
+  #kc { display: block; width: 100%; image-rendering: pixelated; touch-action: none; background: #2a2a30; }
   #icon2 { position: fixed; top: 120px; left: 20px; width: 90px; text-align: center; cursor: pointer;
     font-size: 14px; padding: 6px; border-radius: 6px; user-select: none; }
   #icon2:hover, #icon2:focus { background: #ffffff22; outline: none; }
@@ -161,7 +168,7 @@
 </div>
 
 <div id="icon3" class="dicon" title="Open Sheep Sim" tabindex="0" role="button">
-  <div class="ico">🐑</div><div>SheepSim.exe</div>
+  <div class="ico">🐑</div><div>Sheep Sim.exe</div>
 </div>
 <div id="sheep" class="overlay">
   <div class="win" style="width:min(640px,94vw)">
@@ -172,7 +179,7 @@
 </div>
 
 <div id="icon4" class="dicon" title="Open Pizza Face" tabindex="0" role="button">
-  <div class="ico">🍕</div><div>PizzaFace.exe</div>
+  <div class="ico">🍕</div><div>Pizza Face.exe</div>
 </div>
 <div id="pizza" class="overlay">
   <div class="win" style="width:min(680px,94vw)">
@@ -183,7 +190,7 @@
 </div>
 
 <div id="icon5" class="dicon" title="Open Gone Fishin" tabindex="0" role="button">
-  <div class="ico">🎣</div><div>GoneFishin.exe</div>
+  <div class="ico">🎣</div><div>Gone Fishin.exe</div>
 </div>
 <div id="fish" class="overlay">
   <div class="win" style="width:min(680px,94vw)">
@@ -210,6 +217,17 @@
     <div id="ocHud">Arrows = C buttons &nbsp;|&nbsp; Space = A &nbsp;|&nbsp; W/S or slide a held finger = bend pitch <button type="button" id="songBtn">&#128214; Songbook</button></div>
     <div id="songbook"></div>
     <canvas id="oc" width="640" height="360"></canvas>
+  </div>
+</div>
+
+<div id="icon7" class="dicon" title="Open Korner Kitchen" tabindex="0" role="button">
+  <div class="ico">🍳</div><div>Korner Kitchen.exe</div>
+</div>
+<div id="kitchen" class="overlay">
+  <div class="win" style="width:min(720px,96vw)">
+    <div class="bar"><span class="dot" style="background:#ff5f56;cursor:pointer" id="closeKitchen"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span><span class="t">Korner Kitchen - Breakfast Rush</span></div>
+    <div id="kkHud">Score <b id="kkScore">0</b> &nbsp;|&nbsp; Time <b id="kkTime">2:30</b> &nbsp;|&nbsp; Served <b id="kkDel">0</b> &nbsp;|&nbsp; <span style="color:#8b949e">P1 WASD+Space &nbsp; P2 Arrows+Enter</span></div>
+    <canvas id="kc" width="800" height="384"></canvas>
   </div>
 </div>
 
@@ -241,7 +259,7 @@ $("icon").onclick = () => { note.style.display = "flex"; };
 $("icon").onkeydown = e => { if (e.key === "Enter" || e.key === " ") note.style.display = "flex"; };
 $("closeNote").onclick = () => { note.style.display = "none"; pw.focus(); };
 note.onclick = e => { if (e.target === note) { note.style.display = "none"; pw.focus(); } };
-addEventListener("keydown", e => { if (e.key === "Escape") { note.style.display = "none"; $("paint").style.display = "none"; closeSheep(); closePizza(); window.closeFish && window.closeFish(); window.closeOcarina && window.closeOcarina(); } });
+addEventListener("keydown", e => { if (e.key === "Escape") { note.style.display = "none"; $("paint").style.display = "none"; closeSheep(); closePizza(); window.closeFish && window.closeFish(); window.closeOcarina && window.closeOcarina(); window.closeKitchen && window.closeKitchen(); } });
 
 // ---- Pizza Face: throw pizza at customers outside Mamma Mia Pizza ----
 const pizzaWin = $("pizza"), pz = $("pz"), pg = pz.getContext("2d");
@@ -622,6 +640,338 @@ function drawChef() {
     g.fillStyle = "#b8963a"; g.fillRect(x - 5, fy - 36, 10, 1);
     g.strokeStyle = "#6b4a2b"; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 6, fy - 17); g.lineTo(ROD.x, ROD.y); g.stroke();   // rod
     g.fillStyle = "#e0ac69"; g.fillRect(x + 5, fy - 19, 3, 3);
+  }
+})();
+
+// ---- Korner Kitchen: a stripped-down, Overcooked-style breakfast rush ----
+(function () {
+  const win = $("kitchen"), cv = $("kc"), g = cv.getContext("2d");
+  const W = 400, H = 192, CX = 200, T = 16, OY = 32, COLS = 20, ROWS = 10, ROUND = 150, STARS = [80, 150, 220];
+  // Fixed map. E/S/B/T crates (egg, sausage, bacon, bread), P pans, K toasters, C coffee, L plates, U cups, W serving window, X bin, # counter
+  const MAP = [
+    "#E#S#B#T#C#U#L#X####",
+    "#..................#",
+    "#..................W",
+    "#..................W",
+    "#....#PPPKK#.......#",
+    "#..................#",
+    "#....#########.....#",
+    "#..................#",
+    "#..................#",
+    "####################",
+  ];
+  const FOODS = ["egg", "sausage", "bacon", "bread"];
+  const COOK = { egg: [5, 12], sausage: [7, 14], bacon: [6, 12], bread: [3.5, 9] };   // seconds to cook, seconds until it burns
+  const CRATE = { E: "egg", S: "sausage", B: "bacon", T: "bread" };
+  const MENU = [
+    { n: "Coffee", r: ["coffee"], w: 3 }, { n: "Toast", r: ["bread"], w: 2 },
+    { n: "Eggs&Toast", r: ["egg", "bread"], w: 3 }, { n: "Bacon&Eggs", r: ["bacon", "egg"], w: 3 },
+    { n: "Sausage&Toast", r: ["sausage", "bread"], w: 2 }, { n: "Fry-up", r: ["egg", "bacon", "sausage"], w: 2 },
+    { n: "Full Breakfast", r: ["egg", "bacon", "sausage", "bread"], w: 1 },
+  ];
+  const cells = MAP.map(row => row.split("").map(k => ({ k, item: null, t: 0, warn: 0 })));
+  const cookCells = []; cells.forEach(row => row.forEach(c => { if ("PKC".includes(c.k)) cookCells.push(c); }));
+  const food = (type, state) => ({ type, state: state || "raw" }), plate = () => ({ type: "plate", items: [] }), cup = () => ({ type: "cup", full: false });
+  const key = r => r.slice().sort().join(",");
+
+  let state = "menu", screenT = 0, nPlayers = 1, players = [], tickets = [], score = 0, served = 0, timeLeft = ROUND, nextTicket = 2, parts = [], floats = [], tid = 0;
+  let on = false, last = 0, joyId = null, joy0 = null, joyV = { x: 0, y: 0 }, grabDown = false;
+  const mkPlayer = (x, col, hat) => ({ x, y: OY + 8 * T + 8, fx: 0, fy: -1, held: null, col, hat, k: { u: 0, d: 0, l: 0, r: 0 } });
+
+  function sfx(f, d, ty, v) { chip(f, d, ty || "square", v || 0.05); }
+  function ding() { sfx(988, 0.12, "triangle", 0.09); setTimeout(() => sfx(1319, 0.14, "triangle", 0.08), 90); }
+  function buzz() { sfx(130, 0.22, "sawtooth", 0.07); }
+
+  function startGame(n) {
+    nPlayers = n; score = 0; served = 0; timeLeft = ROUND; tickets = []; parts = []; floats = []; nextTicket = 2;
+    cells.forEach(row => row.forEach(c => { c.item = null; c.t = 0; c.warn = 0; }));
+    players = [mkPlayer(8 * T + 8, "#e63946", "#fff")]; if (n === 2) players.push(mkPlayer(11 * T + 8, "#3a86ff", "#fff"));
+    state = "play"; screenT = 0; hud();
+  }
+  function hud() {
+    const m = Math.max(0, Math.ceil(timeLeft));
+    $("kkScore").textContent = score; $("kkDel").textContent = served; $("kkTime").textContent = Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+  }
+
+  // ---- interaction ----
+  const solid = (c, r) => c < 0 || r < 0 || c >= COLS || r >= ROWS || cells[r][c].k !== ".";
+  function target(p) {
+    const c = Math.floor((p.x + p.fx * 9) / T), r = Math.floor((p.y + p.fy * 9 - OY) / T);
+    return (c < 0 || r < 0 || c >= COLS || r >= ROWS || cells[r][c].k === ".") ? null : { c, r, cell: cells[r][c] };
+  }
+  const addable = f => f && FOODS.includes(f.type) && f.state === "cooked";
+  function addToPlate(pl, f) { if (pl.items.length < 4 && !pl.items.some(x => x.type === f.type)) { pl.items.push(f); return true; } return false; }
+  function deliver(h) {
+    let k = null;
+    if (h.type === "cup" && h.full) k = "coffee"; else if (h.type === "plate" && h.items.length) k = key(h.items.map(i => i.type));
+    const i = tickets.findIndex(tk => key(tk.m.r) === k);
+    if (i < 0) return false;
+    const tk = tickets[i], tip = Math.ceil((1 - tk.t / tk.pat) * 10), pts = 20 + 5 * (tk.m.r.length - 1) + tip;
+    tickets.splice(i, 1); score += pts; served++; hud();
+    customers[Math.floor(Math.random() * customers.length)].happy = 2;
+    floats.push({ x: 19 * T - 6, y: OY + 3 * T, t: 1.2, txt: "+" + pts, col: "#ffe27a" });
+    [659, 784, 988, 1319].forEach((f, j) => setTimeout(() => sfx(f, 0.14, "triangle", 0.08), j * 80));
+    return true;
+  }
+  function interact(p) {
+    const tg = target(p); if (!tg) return;
+    const c = tg.cell, k = c.k, h = p.held;
+    if (CRATE[k]) { if (!h) { p.held = food(CRATE[k]); sfx(520, 0.05); } return; }
+    if (k === "L") { if (!h) { p.held = plate(); sfx(520, 0.05); } else if (h.type === "plate" && !h.items.length) { p.held = null; sfx(380, 0.05); } else buzz(); return; }
+    if (k === "U") { if (!h) { p.held = cup(); sfx(520, 0.05); } else if (h.type === "cup" && !h.full) { p.held = null; sfx(380, 0.05); } else buzz(); return; }
+    if (k === "X") { if (!h) return; if (h.type === "plate") h.items = []; else p.held = null; sfx(200, 0.12, "sawtooth", 0.05); return; }
+    if (k === "W") { if (h && deliver(h)) p.held = null; else if (h) buzz(); return; }
+    const it = c.item;                                                // counters, pans, toasters, coffee machine
+    if (!h && it) {
+      if (k === "C" && !it.full) return;                              // still brewing
+      p.held = it; c.item = null; c.t = 0; sfx(520, 0.05);
+    } else if (h && !it) {
+      const ok = k === "#" || (k === "P" && FOODS.includes(h.type) && h.type !== "bread" && h.state === "raw") ||
+        (k === "K" && h.type === "bread" && h.state === "raw") || (k === "C" && h.type === "cup" && !h.full);
+      if (!ok) { buzz(); return; }
+      c.item = h; p.held = null; c.t = 0; sfx(380, 0.05);
+    } else if (h && it) {
+      if (h.type === "plate" && addable(it) && addToPlate(h, it)) { c.item = null; c.t = 0; sfx(600, 0.06); }
+      else if (it.type === "plate" && addable(h) && addToPlate(it, h)) { p.held = null; sfx(600, 0.06); }
+      else buzz();
+    }
+  }
+
+  // ---- loop ----
+  function toMenu() {                                                      // opening always starts fresh at the player-select menu
+    state = "menu"; screenT = 0; players = []; tickets = []; parts = []; floats = []; score = 0; served = 0; timeLeft = ROUND;
+    cells.forEach(row => row.forEach(c => { c.item = null; c.t = 0; c.warn = 0; })); hud();
+  }
+  function open() { if (on) return; document.activeElement && document.activeElement.blur(); toMenu(); win.style.display = "flex"; on = true; pw.blur(); last = performance.now(); requestAnimationFrame(loop); }
+  function close() { on = false; players.forEach(p => p.k = { u: 0, d: 0, l: 0, r: 0 }); joyId = null; joyV = { x: 0, y: 0 }; win.style.display = "none"; }
+  window.closeKitchen = close;
+  $("icon7").onclick = open;
+  $("icon7").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); open(); } };
+  $("closeKitchen").onclick = () => { close(); pw.focus(); };
+  win.onclick = e => { if (e.target === win) { close(); pw.focus(); } };
+
+  const KEY1 = { w: "u", s: "d", a: "l", d: "r" }, KEY2 = { ArrowUp: "u", ArrowDown: "d", ArrowLeft: "l", ArrowRight: "r" };
+  function dirOf(kk) { const k = kk.length === 1 ? kk.toLowerCase() : kk; if (KEY1[k]) return [0, KEY1[k]]; if (KEY2[k]) return [nPlayers === 2 ? 1 : 0, KEY2[k]]; return null; }
+  addEventListener("keydown", e => {
+    if (!on) return;
+    const d = dirOf(e.key);
+    if (d) { e.preventDefault(); if (players[d[0]]) players[d[0]].k[d[1]] = 1; return; }
+    if (state === "menu" && screenT > 0.4 && (e.key === "1" || e.key === " " || e.key === "Enter")) { startGame(1); e.preventDefault(); return; }
+    if (state === "menu" && screenT > 0.4 && e.key === "2") { startGame(2); e.preventDefault(); return; }
+    if (state === "end" && screenT > 0.8 && (e.key === " " || e.key === "Enter")) { toMenu(); e.preventDefault(); return; }
+    if (state !== "play" || e.repeat) return;
+    if (e.key === " " || e.key.toLowerCase() === "e") { interact(players[0]); e.preventDefault(); }
+    else if (e.key === "Enter") { interact(players[nPlayers === 2 ? 1 : 0]); e.preventDefault(); }
+  });
+  addEventListener("keyup", e => { const d = dirOf(e.key); if (d && players[d[0]]) players[d[0]].k[d[1]] = 0; });
+  const BTN = { x: 288, y: 170, r: 17 };
+  function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+  cv.onpointerdown = e => {
+    const p = pos(e);
+    if (state === "menu") {
+      if (screenT < 0.4) return;
+      if (p.y > 100 && p.y < 130) { if (p.x > 80 && p.x < 190) startGame(1); else if (p.x > 210 && p.x < 320) startGame(2); }
+      return;
+    }
+    if (state === "end") { if (screenT > 0.8) toMenu(); return; }
+    cv.setPointerCapture(e.pointerId);
+    if (Math.hypot(p.x - BTN.x, p.y - BTN.y) < BTN.r + 6) { grabDown = true; interact(players[0]); return; }
+    if (joyId === null) { joyId = e.pointerId; joy0 = p; joyV = { x: 0, y: 0 }; }
+  };
+  cv.onpointermove = e => {
+    if (e.pointerId !== joyId) return; const p = pos(e), dx = p.x - joy0.x, dy = p.y - joy0.y, m = Math.hypot(dx, dy);
+    joyV = m > 6 ? { x: dx / m, y: dy / m } : { x: 0, y: 0 };
+  };
+  const up = e => { if (e.pointerId === joyId) { joyId = null; joyV = { x: 0, y: 0 }; } grabDown = false; };
+  cv.onpointerup = cv.onpointercancel = up;
+
+  function collides(x, y) { const h = 4.5; return [[-h, -h], [h, -h], [-h, h], [h, h]].some(([ox, oy]) => solid(Math.floor((x + ox) / T), Math.floor((y + oy - OY) / T))); }
+  function move(p, i, dt) {
+    let dx = p.k.r - p.k.l, dy = p.k.d - p.k.u;
+    if (i === 0 && !dx && !dy) { dx = joyV.x; dy = joyV.y; }
+    const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
+    if (dx || dy) { if (Math.abs(dx) >= Math.abs(dy)) { p.fx = Math.sign(dx); p.fy = 0; } else { p.fy = Math.sign(dy); p.fx = 0; } }
+    const nx = p.x + dx * 88 * dt, ny = p.y + dy * 88 * dt;
+    if (!collides(nx, p.y)) p.x = nx; if (!collides(p.x, ny)) p.y = ny;
+  }
+  function loop(now) {
+    if (!on) return;
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now; screenT += dt; clock += dt;
+    customers.forEach(c => { c.happy = Math.max(0, c.happy - dt); c.angry = Math.max(0, c.angry - dt); });
+    if (state === "play") update(dt);
+    parts.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.t -= dt; }); parts = parts.filter(q => q.t > 0);
+    floats.forEach(q => { q.y -= 12 * dt; q.t -= dt; }); floats = floats.filter(q => q.t > 0);
+    draw(); requestAnimationFrame(loop);
+  }
+  function update(dt) {
+    timeLeft -= dt; players.forEach((p, i) => move(p, i, dt));
+    cookCells.forEach(c => {
+      const it = c.item; if (!it) return;
+      if (c.k === "C") { if (it.type === "cup" && !it.full) { c.t += dt; if (c.t >= 4) { it.full = true; ding(); } } return; }
+      if (!FOODS.includes(it.type)) return;
+      const [ct, bt] = COOK[it.type], before = it.state; c.t += dt;
+      it.state = c.t < ct ? "raw" : c.t < ct + bt ? "cooked" : "burnt";
+      if (before === "raw" && it.state === "cooked") ding();
+      if (it.state === "cooked" && c.t > ct + bt * 0.65 && (c.warn -= dt) <= 0) { sfx(1200, 0.07, "square", 0.05); c.warn = 0.45; }
+      if (before === "cooked" && it.state === "burnt") buzz();
+      if (it.state === "burnt" && Math.random() < dt * 9) {
+        const ci = cookCells.indexOf(c), col = cells.findIndex(r => r.includes(c)), cc = cells[col].indexOf(c);
+        parts.push({ x: cc * T + 8 + (Math.random() - 0.5) * 6, y: OY + col * T + 4, vx: (Math.random() - 0.5) * 8, vy: -16, t: 0.8, c: "#999" });
+      }
+    });
+    for (let i = tickets.length - 1; i >= 0; i--) {
+      const tk = tickets[i]; tk.t += dt;
+      if (tk.t >= tk.pat) { tickets.splice(i, 1); buzz(); customers[Math.floor(Math.random() * customers.length)].angry = 2; floats.push({ x: 160, y: OY + 4, t: 1.2, txt: "ORDER LATE!", col: "#ff6b6b" }); }
+    }
+    if ((nextTicket -= dt) <= 0 && tickets.length < 5) {
+      const tot = MENU.reduce((a, m) => a + m.w, 0); let r = Math.random() * tot, m = MENU[0];
+      for (const x of MENU) { r -= x.w; if (r <= 0) { m = x; break; } }
+      tickets.push({ m, t: 0, pat: 55 + 10 * m.r.length, id: ++tid }); sfx(660, 0.1, "triangle", 0.07);
+      nextTicket = (9 + Math.random() * 7) * (1 - 0.3 * (1 - timeLeft / ROUND));
+    } else if (nextTicket <= 0) nextTicket = 2;
+    hud();
+    if (timeLeft <= 0) { timeLeft = 0; hud(); state = "end"; screenT = 0; [523, 659, 784, 1047].forEach((f, j) => setTimeout(() => sfx(f, 0.18, "square", 0.07), j * 120)); }
+  }
+
+  // ---- drawing ----
+  const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const circ = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); };
+  const ell = (x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.283); g.fill(); };
+  function drawFood(x, y, f, s) {
+    const st = f.state, burnt = st === "burnt";
+    if (f.type === "egg") {
+      if (st === "raw") ell(x, y, 2.6 * s, 3.2 * s, "#f7f3e3");
+      else { ell(x, y, 4 * s, 3.4 * s, burnt ? "#2b2118" : "#fffaf0"); if (!burnt) circ(x, y, 1.6 * s, "#ffb300"); }
+    } else if (f.type === "sausage") rect(x - 4 * s, y - 1.5 * s, 8 * s, 3 * s, burnt ? "#2b2118" : st === "raw" ? "#e8998d" : "#8b4a2b");
+    else if (f.type === "bacon") {
+      rect(x - 4 * s, y - 2 * s, 8 * s, 4 * s, burnt ? "#2b2118" : st === "raw" ? "#f08080" : "#b5442b");
+      rect(x - 4 * s, y - 0.5 * s, 8 * s, Math.max(1, s), burnt ? "#000" : st === "raw" ? "#ffe3e3" : "#6b2412");
+    } else if (f.type === "bread") {
+      rect(x - 3.5 * s, y - 3.5 * s, 7 * s, 7 * s, burnt ? "#1f1812" : st === "raw" ? "#ecc984" : "#c98a3a");
+      if (!burnt) rect(x - 2.5 * s, y - 2.5 * s, 5 * s, 5 * s, st === "raw" ? "#f6dba5" : "#dba04e");
+    }
+  }
+  function drawItem(x, y, it) {
+    if (!it) return;
+    if (it.type === "plate") {
+      circ(x, y, 6.5, "#fff"); circ(x, y, 4.6, "#e9e9e9");
+      it.items.forEach((f, i) => drawFood(x + [-2.5, 2.5, -2.5, 2.5][i], y + [-2, -2, 2.5, 2.5][i], f, 0.55));
+    } else if (it.type === "cup") {
+      rect(x - 3, y - 3, 6, 6, "#fff"); rect(x + 3, y - 2, 2, 3, "#fff"); rect(x + 4, y - 1, 1, 1, "#21262d");
+      if (it.full) rect(x - 2, y - 2, 4, 2, "#5b3a1e");
+    } else drawFood(x, y, it, 1);
+  }
+  function drawTile(c, r) {
+    const cell = cells[r][c], x = c * T, y = OY + r * T, k = cell.k;
+    if (k === ".") { rect(x, y, T, T, (c + r) % 2 ? "#e8dcc4" : "#dfd2b6"); return; }
+    rect(x, y, T, T, "#8c95a1"); rect(x, y, T, 2, "#c5ced8"); rect(x, y + T - 2, T, 2, "#6d7682");
+    const cx = x + 8, cy = y + 8;
+    if (CRATE[k]) { rect(x + 1, y + 1, 14, 14, "#8b5a2b"); rect(x + 2, y + 2, 12, 12, "#a86f3a"); drawFood(cx, cy, food(CRATE[k]), 1.1); }
+    else if (k === "P") { rect(x, y, T, T, "#3a3a42"); circ(cx, cy, 6, "#555"); circ(cx, cy, 5, "#1d1d22"); rect(x + 12, cy - 1, 4, 2, "#1d1d22"); }
+    else if (k === "K") { rect(x + 1, y + 3, 14, 11, "#c0c0c8"); rect(x + 3, y + 5, 4, 2, "#222"); rect(x + 9, y + 5, 4, 2, "#222"); rect(x + 1, y + 12, 14, 2, "#8e8e96"); }
+    else if (k === "C") { rect(x + 1, y + 1, 14, 14, "#3a3f4a"); rect(x + 3, y + 3, 10, 4, "#222"); circ(x + 12, y + 12, 1.2, cell.item && !cell.item.full ? "#ffd400" : "#e63946"); rect(x + 5, y + 8, 6, 5, "#2a2e36"); }
+    else if (k === "L") { for (let i = 0; i < 3; i++) circ(cx, cy + 2 - i * 2, 6, i === 2 ? "#fff" : "#dcdcdc"); }
+    else if (k === "U") { for (let i = 0; i < 3; i++) rect(cx - 3, cy + 3 - i * 3, 6, 4, i === 2 ? "#fff" : "#dcdcdc"); }
+    else if (k === "X") { rect(x + 3, y + 4, 10, 10, "#555"); rect(x + 2, y + 3, 12, 2, "#8a8a92"); rect(x + 5, y + 6, 1, 6, "#333"); rect(x + 8, y + 6, 1, 6, "#333"); rect(x + 11, y + 6, 1, 6, "#333"); }
+    else if (k === "W") { rect(x, y, T, T, "#d89a2b"); rect(x + 2, y + 2, 12, 12, "#f5c542"); g.font = "10px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000"; g.fillText("🔔", cx, cy + 1); }
+    // item resting on this station
+    if (cell.item) {
+      if (k === "P") drawItem(cx, cy, cell.item); else if (k === "K") { drawFood(cx - 3, y + 5, cell.item, 0.9); drawFood(cx + 3, y + 5, cell.item, 0.9); } else if (k === "C") drawItem(cx, cy + 2, cell.item); else drawItem(cx, cy, cell.item);
+      if (FOODS.includes(cell.item.type) && (k === "P" || k === "K")) {
+        const [ct, bt] = COOK[cell.item.type], t = cell.t, cooked = t >= ct && t < ct + bt;
+        const fr = t < ct ? t / ct : cooked ? 1 - (t - ct) / bt : 0, col = t < ct ? "#4cc94c" : fr > 0.35 ? "#f5c542" : (Math.floor(t * 6) % 2 ? "#e63946" : "#ff9a9a");
+        if (cell.item.state !== "burnt") { rect(x + 2, y - 3, 12, 3, "#000a"); rect(x + 3, y - 2, 10 * fr, 1, col); }
+        else { g.font = "bold 9px monospace"; g.fillStyle = "#e63946"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("!", cx, y - 3); }
+      }
+      if (k === "C" && cell.item.type === "cup" && !cell.item.full) { rect(x + 2, y - 3, 12, 3, "#000a"); rect(x + 3, y - 2, 10 * Math.min(1, cell.t / 4), 1, "#4cc94c"); }
+    }
+  }
+  function drawPlayer(p) {
+    const x = Math.round(p.x), y = Math.round(p.y);
+    ell(x, y + 6, 6, 2.5, "#00000033");
+    rect(x - 4, y - 2, 8, 8, p.col); rect(x - 3, y - 6, 6, 5, "#f1c27d");
+    rect(x - 3, y - 9, 6, 3, p.hat); rect(x - 4, y - 8, 8, 1, "#e6e6e6");
+    g.fillStyle = "#111"; if (p.fy <= 0) { rect(x - 2 + p.fx, y - 5, 1, 1, "#111"); rect(x + 1 + p.fx, y - 5, 1, 1, "#111"); }
+    drawItem(x + p.fx * 8, y + p.fy * 8 - 1, p.held);
+  }
+  function drawTicket(tk, i) {
+    const x = 3 + i * 62, y = 2, fr = 1 - tk.t / tk.pat;
+    rect(x, y, 58, 28, fr < 0.25 ? "#ffb3b3" : "#f5f0dc"); rect(x, y, 58, 2, "#c9b97f");
+    tk.m.r.forEach((it, j) => { const ix = x + 29 - (tk.m.r.length - 1) * 6.5 + j * 13, iy = y + 11; if (it === "coffee") drawItem(ix, iy, { type: "cup", full: true }); else drawFood(ix, iy, food(it, "cooked"), 1); });
+    g.font = "bold 6px monospace"; g.fillStyle = "#222"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tk.m.n.toUpperCase(), x + 29, y + 19.5);
+    rect(x + 2, y + 24, 54, 3, "#0004"); rect(x + 2, y + 24, 54 * fr, 3, fr > 0.5 ? "#4cc94c" : fr > 0.25 ? "#f5c542" : "#e63946");
+  }
+  function panel(lines, y0) {
+    g.fillStyle = "rgba(0,0,0,0.82)"; g.fillRect(60, y0, 280, 112); g.strokeStyle = "#fff"; g.lineWidth = 1; g.strokeRect(60.5, y0 + 0.5, 279, 111);
+  }
+  function btn(x, y, w, h, label, col) { rect(x, y, w, h, col); rect(x, y, w, 2, "#ffffff55"); g.fillStyle = "#fff"; g.font = "bold 9px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, x + w / 2, y + h / 2 + 1); }
+
+  // ---- dining room (just for looks): tables and customers beyond the serving window ----
+  const DX = COLS * T;                                                      // dining area starts right of the kitchen wall
+  const TABLES = [54, 88, 122, 156];
+  const SKIN = ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac"], SHIRT = ["#3a86ff", "#8338ec", "#06a77d", "#ff7b00", "#d62828", "#ff69b4", "#2b2d42", "#ffbe0b"], HAIR = ["#2b1b0e", "#6b4423", "#d9a441", "#222", "#b5651d"];
+  const customers = [];
+  TABLES.forEach((ty, i) => [-1, 1].forEach((side, j) => {
+    if ((i * 2 + j) % 5 === 4) return;                                       // leave a seat or two empty
+    const n = i * 2 + j; customers.push({ x: DX + 36 + side * 18, y: ty, side, skin: SKIN[n % 5], shirt: SHIRT[(n * 3) % 8], hair: HAIR[(n * 2) % 5], ph: n * 1.7, happy: 0, angry: 0 });
+  }));
+  let clock = 0;
+  function drawDining() {
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < 5; c++) rect(DX + c * T, OY + r * T, T, T, (c + r) % 2 ? "#c4975f" : "#b78a54");
+    rect(DX, OY, 2, H - OY, "#6d7682");
+    TABLES.forEach(ty => {
+      circ(DX + 36, ty + 1, 10, "#00000033"); circ(DX + 36, ty, 9, "#7a4a22"); circ(DX + 36, ty - 1, 8, "#a86f3a");
+      rect(DX + 34, ty - 3, 2, 2, "#e6e6e6"); rect(DX + 38, ty + 1, 2, 2, "#d62828");                     // salt and ketchup
+    });
+    customers.forEach(c => {
+      const eat = Math.floor(clock * 2 + c.ph) % 7 === 0 ? 1 : 0, x = Math.round(c.x), y = Math.round(c.y);
+      rect(x - 3, y - 1, 6, 7, c.shirt); rect(x - 3, y - 6 + eat, 6, 5, c.skin); rect(x - 3, y - 7 + eat, 6, 2, c.hair);
+      rect(x + c.side * -1 + (c.side > 0 ? -2 : 1), y - 4 + eat, 1, 1, "#111");                         // eye toward the table
+      rect(x + (c.side < 0 ? 3 : -5), y + 1, 2, 2, c.skin);                                               // arm on the table
+      if (c.happy > 0) { g.font = "9px serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("❤️", x, y - 12 - (2 - c.happy) * 3); }
+      else if (c.angry > 0) { g.font = "bold 10px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#e63946"; g.fillText("!", x, y - 11); }
+    });
+  }
+  function drawMat() {
+    const x = 96, y = OY + 7 * T + 2;
+    rect(x, y, 128, 28, "#d9b35f"); rect(x + 2, y + 2, 124, 24, "#8c2f39");
+    g.font = "bold 11px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#ffe27a"; g.fillText("KORNER KITCHEN", x + 64, y + 14.5);
+  }
+  function drawSign() {
+    rect(DX + 2, 3, 76, 26, "#d9b35f"); rect(DX + 4, 5, 72, 22, "#1d1d1d");
+    g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 10px monospace"; g.fillStyle = "#ffe27a";
+    g.fillText("KORNER", DX + 40, 12); g.fillText("KITCHEN", DX + 40, 22);
+  }
+  function draw() {
+    g.setTransform(2, 0, 0, 2, 0, 0); g.imageSmoothingEnabled = false; rect(0, 0, W, H, "#2a2a30");
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) drawTile(c, r);
+    drawDining(); drawMat();
+    if (state === "play") players.forEach(p => { const tg = target(p); if (tg) { g.strokeStyle = p.col; g.lineWidth = 1; g.strokeRect(tg.c * T + 0.5, OY + tg.r * T + 0.5, T - 1, T - 1); } });
+    players.forEach(drawPlayer);
+    parts.forEach(q => rect(q.x, q.y, 2, 2, q.c));
+    g.font = "bold 8px monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+    floats.forEach(q => { g.fillStyle = "#000"; g.fillText(q.txt, q.x + 1, q.y + 1); g.fillStyle = q.col; g.fillText(q.txt, q.x, q.y); });
+    rect(0, 0, W, OY, "#2a2a30"); tickets.forEach(drawTicket); drawSign();
+    if (state === "play") {
+      circ(BTN.x, BTN.y, BTN.r, grabDown ? "#fff" : "#e63946"); g.font = "bold 8px monospace"; g.fillStyle = grabDown ? "#e63946" : "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("GRAB", BTN.x, BTN.y + 1);
+      if (joyId !== null) { g.strokeStyle = "#fff8"; g.lineWidth = 1; g.beginPath(); g.arc(joy0.x, joy0.y, 14, 0, 6.283); g.stroke(); circ(joy0.x + joyV.x * 10, joy0.y + joyV.y * 10, 5, "#fff8"); }
+    }
+    if (state === "menu") {
+      panel(null, 42); g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "#ffd400"; g.font = "bold 16px monospace"; g.fillText("KORNER KITCHEN", CX, 62);
+      g.fillStyle = "#fff"; g.font = "9px monospace"; g.fillText("Breakfast Rush: cook it, plate it, serve it!", CX, 78);
+      g.fillStyle = "#c9d1d9"; g.font = "7px monospace"; g.fillText("Eggs, bacon & sausage in the pans. Bread in the toaster.", CX, 90);
+      btn(80, 100, 110, 26, "1 PLAYER", "#238636"); btn(210, 100, 110, 26, "2 PLAYERS", "#1f6feb");
+      g.fillStyle = "#8b949e"; g.font = "7px monospace"; g.fillText("P1 WASD + Space   P2 Arrows + Enter   Touch: drag + GRAB", CX, 137);
+    } else if (state === "end") {
+      const st = STARS.filter(v => score >= v).length;
+      panel(null, 42); g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "#ffd400"; g.font = "bold 16px monospace"; g.fillText("TIME'S UP!", CX, 62);
+      g.fillStyle = "#fff"; g.font = "bold 12px monospace"; g.fillText("Score " + score + "  |  Served " + served, CX, 82);
+      g.font = "22px serif"; g.fillText("⭐".repeat(st) + "☆".repeat(3 - st), CX, 106);
+      g.fillStyle = "#c9d1d9"; g.font = "8px monospace"; g.fillText(["Order up... slowly!", "Not bad, chef!", "Delicious work!", "Michelin-star breakfast!"][st], CX, 126);
+      if (screenT > 0.8 && Math.floor(screenT * 2) % 2) { g.fillStyle = "#fff"; g.fillText("Tap or press Space", CX, 140); }
+    }
   }
 })();
 
