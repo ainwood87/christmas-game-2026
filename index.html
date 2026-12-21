@@ -188,8 +188,8 @@
 <div id="pizza" class="overlay">
   <div class="win" style="width:min(680px,94vw)">
     <div class="bar"><span class="dot" style="background:#ff5f56;cursor:pointer" id="closePizza"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span><span class="t">Pizza Face - brought to you by Mamma Mia Pizza</span></div>
-    <div id="pizzaHud">Faces pizza'd: <b id="faces">0</b> &nbsp;|&nbsp; Move: &larr; &rarr; / A D &nbsp;|&nbsp; Throw: Space, or tap/click &nbsp;|&nbsp; Eat: &darr; / S, or tap the chef &nbsp;|&nbsp; Eaten: <b id="eatenPz">0</b></div>
-    <canvas id="pz" width="320" height="192"></canvas>
+    <div id="pizzaHud">Faces pizza'd: <b id="faces">0</b> &nbsp;|&nbsp; Move: &larr; &rarr; / A D / joystick &nbsp;|&nbsp; Throw: Space / FIRE &nbsp;|&nbsp; Eat: &darr; / S / EAT &nbsp;|&nbsp; Eaten: <b id="eatenPz">0</b></div>
+    <canvas id="pz" width="640" height="384"></canvas>
   </div>
 </div>
 
@@ -270,12 +270,12 @@ note.onclick = e => { if (e.target === note) { note.style.display = "none"; pw.f
 addEventListener("keydown", e => { if (e.key === "Escape") { note.style.display = "none"; $("paint").style.display = "none"; closeSheep(); closePizza(); window.closeFish && window.closeFish(); window.closeOcarina && window.closeOcarina(); window.closeKitchen && window.closeKitchen(); } });
 
 // ---- Pizza Face: throw pizza at customers outside Mamma Mia Pizza ----
-const pizzaWin = $("pizza"), pz = $("pz"), pg = pz.getContext("2d");
+const pizzaWin = $("pizza"), pz = $("pz"), pg = pz.getContext("2d"), PZW = 320, PZH = 192;
 const LANES = [78, 112, 146], SKINS = ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac"];
 const SHIRTS = ["#3a86ff", "#8338ec", "#06a77d", "#ff7b00", "#d62828", "#2b2d42", "#ff69b4"];
 let pizzaOn = false, pzLast = 0, chefX = 160, chefDir = 0, folks = [], slices = [], splats = [], spawnT = 0.5, cooldown = 0, faces = 0, pzSteps = 0, eatT = 0, eatenPz = 0;
 function openPizza() { if (pizzaOn) return; document.activeElement && document.activeElement.blur(); pizzaWin.style.display = "flex"; pizzaOn = true; pw.blur(); pzLast = performance.now(); requestAnimationFrame(pizzaLoop); }
-function closePizza() { pizzaOn = false; chefDir = 0; pizzaWin.style.display = "none"; }
+function closePizza() { pizzaOn = false; chefDir = 0; pzAxis = 0; pzKnob = 0; pzFire = false; pzIds = {}; pizzaWin.style.display = "none"; }
 $("icon4").onclick = openPizza;
 $("icon4").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openPizza(); } };
 $("closePizza").onclick = () => { closePizza(); pw.focus(); };
@@ -300,23 +300,51 @@ addEventListener("keyup", e => {
   if ((e.key === "ArrowLeft" || e.key === "a") && chefDir < 0) chefDir = 0;
   if ((e.key === "ArrowRight" || e.key === "d") && chefDir > 0) chefDir = 0;
 });
-function pzPos(e) { const r = pz.getBoundingClientRect(); return (e.clientX - r.left) * pz.width / r.width; }
+// Touch controls: a left/right joystick (bottom left), a FIRE button and an EAT button (bottom right)
+const PJ = { x: 48, y: 160, r: 24 }, PFIRE = { x: 282, y: 150, r: 20 }, PEAT = { x: 240, y: 172, r: 14 };
+const touchUI = (window.matchMedia && matchMedia("(pointer: coarse)").matches) || navigator.maxTouchPoints > 0;
+let pzAxis = 0, pzKnob = 0, pzFire = false, pzIds = {};
+function pzPos(e) { const r = pz.getBoundingClientRect(); return { x: (e.clientX - r.left) * PZW / r.width, y: (e.clientY - r.top) * PZH / r.height }; }
+function pzJoy(p) {
+  const v = Math.max(-1, Math.min(1, (p.x - PJ.x) / PJ.r)), dz = 0.18;
+  pzKnob = v; pzAxis = Math.abs(v) < dz ? 0 : Math.sign(v) * (Math.abs(v) - dz) / (1 - dz);
+}
 pz.onpointerdown = e => {
-  const r = pz.getBoundingClientRect(), tx = pzPos(e), ty = (e.clientY - r.top) * pz.height / r.height;
-  if (Math.abs(tx - chefX) < 12 && ty > 135) { eatPizza(); return; }       // tap the chef to eat
-  chefX = Math.max(12, Math.min(pz.width - 12, tx)); throwPizza(); pz.dragging = true; pz.setPointerCapture(e.pointerId); };
-pz.onpointermove = e => { if (pz.dragging) chefX = Math.max(12, Math.min(pz.width - 12, pzPos(e))); };
-pz.onpointerup = () => { pz.dragging = false; };
-
+  const p = pzPos(e); pz.setPointerCapture(e.pointerId);
+  if (Math.hypot(p.x - PFIRE.x, p.y - PFIRE.y) < PFIRE.r + 8) { pzIds[e.pointerId] = "fire"; pzFire = true; throwPizza(); }       // hold FIRE to keep throwing
+  else if (Math.hypot(p.x - PEAT.x, p.y - PEAT.y) < PEAT.r + 8) { pzIds[e.pointerId] = "eat"; eatPizza(); }
+  else if (p.x < 150 && p.y > 100) { pzIds[e.pointerId] = "joy"; pzJoy(p); }
+};
+pz.onpointermove = e => { if (pzIds[e.pointerId] === "joy") pzJoy(pzPos(e)); };
+pz.onpointerup = pz.onpointercancel = e => {
+  const k = pzIds[e.pointerId]; delete pzIds[e.pointerId];
+  if (k === "joy") { pzAxis = 0; pzKnob = 0; }
+  if (k === "fire") pzFire = Object.values(pzIds).includes("fire");
+};
+function drawPizzaControls() {
+  if (!touchUI) return;
+  pg.globalAlpha = 0.6;
+  pg.fillStyle = "#000"; pg.beginPath(); pg.roundRect(PJ.x - PJ.r - 8, PJ.y - 13, PJ.r * 2 + 16, 26, 13); pg.fill();
+  pg.fillStyle = "#fff"; pg.font = "bold 9px monospace"; pg.textAlign = "center"; pg.textBaseline = "middle";
+  pg.fillText("\u25C0", PJ.x - PJ.r - 1, PJ.y); pg.fillText("\u25B6", PJ.x + PJ.r + 1, PJ.y);
+  pg.beginPath(); pg.arc(PJ.x + pzKnob * PJ.r * 0.8, PJ.y, 10, 0, 6.283); pg.fill();
+  [[PFIRE, "FIRE", "#e63946", pzFire], [PEAT, "EAT", "#3a86ff", Object.values(pzIds).includes("eat")]].forEach(([b, label, col, down]) => {
+    pg.globalAlpha = down ? 0.95 : 0.7; pg.fillStyle = down ? "#fff" : col; pg.beginPath(); pg.arc(b.x, b.y, b.r, 0, 6.283); pg.fill();
+    pg.lineWidth = 2; pg.strokeStyle = "#fff"; pg.stroke();
+    pg.fillStyle = down ? col : "#fff"; pg.font = "bold " + (b === PFIRE ? 10 : 8) + "px monospace"; pg.fillText(label, b.x, b.y + 1);
+  });
+  pg.globalAlpha = 1;
+}
 function pizzaLoop(now) {
   if (!pizzaOn) return;
   const dt = Math.max(0, Math.min((now - pzLast) / 1000, 0.05)); pzLast = now;
   cooldown = Math.max(0, cooldown - dt); eatT = Math.max(0, eatT - dt); pzSteps += dt * 6;
-  chefX = Math.max(12, Math.min(pz.width - 12, chefX + chefDir * 140 * dt));
+  chefX = Math.max(12, Math.min(PZW - 12, chefX + (chefDir + pzAxis) * 140 * dt));
+  if (pzFire) throwPizza();
 
   if ((spawnT -= dt) <= 0 && folks.length < 8) {
     const dir = Math.random() < 0.5 ? 1 : -1, lane = LANES[Math.floor(Math.random() * 3)];
-    folks.push({ x: dir > 0 ? -10 : pz.width + 10, foot: lane, dir, v: 22 + Math.random() * 28,
+    folks.push({ x: dir > 0 ? -10 : PZW + 10, foot: lane, dir, v: 22 + Math.random() * 28,
       skin: SKINS[Math.floor(Math.random() * 5)], shirt: SHIRTS[Math.floor(Math.random() * 7)],
       hair: ["#2b1b0e", "#6b4423", "#d9a441", "#222", "#b5651d"][Math.floor(Math.random() * 5)],
       hit: false, pause: 0, ph: Math.random() * 6 });
@@ -325,7 +353,7 @@ function pizzaLoop(now) {
   folks.forEach(f => {
     if (f.pause > 0) f.pause -= dt; else f.x += f.dir * f.v * (f.hit ? 1.6 : 1) * dt;
   });
-  folks = folks.filter(f => f.x > -20 && f.x < pz.width + 20);
+  folks = folks.filter(f => f.x > -20 && f.x < PZW + 20);
 
   slices.forEach(s => {
     s.y -= 200 * dt; s.a += dt * 14;
@@ -350,25 +378,26 @@ function drawPizzaSlice(x, y, a) {
   for (let i = 0; i < 3; i++) { pg.beginPath(); pg.arc(x + Math.cos(a + i * 2.09) * 2.6, y + Math.sin(a + i * 2.09) * 2.6, 1.2, 0, 6.283); pg.fill(); }
 }
 function drawPizzaWorld() {
-  pg.imageSmoothingEnabled = false;
+  pg.setTransform(2, 0, 0, 2, 0, 0); pg.imageSmoothingEnabled = false;
   // street and shopfront
-  pg.fillStyle = "#8d949b"; pg.fillRect(0, 0, pz.width, pz.height);
-  pg.fillStyle = "#7c838a"; for (let x = 0; x < pz.width; x += 32) pg.fillRect(x, 44, 1, pz.height);
-  pg.fillStyle = "#b5523b"; pg.fillRect(0, 0, pz.width, 44);              // brick wall
-  pg.fillStyle = "#9c4430"; for (let y = 6; y < 44; y += 8) for (let x = (y / 8) % 2 * 8; x < pz.width; x += 16) pg.fillRect(x, y, 1, 8);
+  pg.fillStyle = "#8d949b"; pg.fillRect(0, 0, PZW, PZH);
+  pg.fillStyle = "#7c838a"; for (let x = 0; x < PZW; x += 32) pg.fillRect(x, 44, 1, PZH);
+  pg.fillStyle = "#b5523b"; pg.fillRect(0, 0, PZW, 44);              // brick wall
+  pg.fillStyle = "#9c4430"; for (let y = 6; y < 44; y += 8) for (let x = (y / 8) % 2 * 8; x < PZW; x += 16) pg.fillRect(x, y, 1, 8);
   pg.fillStyle = "#1d1d1d"; pg.fillRect(60, 3, 200, 20);                  // sign board
   pg.strokeStyle = "#f5c542"; pg.lineWidth = 1; pg.strokeRect(60.5, 3.5, 199, 19);
   pg.fillStyle = "#f5c542"; pg.font = "bold 13px monospace"; pg.textAlign = "center"; pg.textBaseline = "middle";
   pg.fillText("MAMMA MIA PIZZA", 160, 14);
   pg.font = "12px serif"; pg.fillText("🍕", 72, 14); pg.fillText("🍕", 248, 14);
-  for (let x = 0; x < pz.width; x += 16) { pg.fillStyle = (x / 16) % 2 ? "#ffffff" : "#d62828"; pg.fillRect(x, 28, 16, 12); }   // awning
-  pg.fillStyle = "#00000033"; pg.fillRect(0, 40, pz.width, 4);
+  for (let x = 0; x < PZW; x += 16) { pg.fillStyle = (x / 16) % 2 ? "#ffffff" : "#d62828"; pg.fillRect(x, 28, 16, 12); }   // awning
+  pg.fillStyle = "#00000033"; pg.fillRect(0, 40, PZW, 4);
 
   // people, back lane first
   [...folks].sort((a, b) => a.foot - b.foot).forEach(drawPerson);
   slices.forEach(s => drawPizzaSlice(s.x, s.y, s.a));
   splats.forEach(sp => { pg.fillStyle = "#f5c542"; pg.font = "bold 10px monospace"; pg.fillText("SPLAT!", sp.x, sp.y - 8 - (0.5 - sp.t) * 20); });
   drawChef();
+  drawPizzaControls();
 }
 function drawPerson(f) {
   const x = Math.round(f.x), fy = f.foot, step = Math.floor(pzSteps + f.ph) % 2, hy = fy - 31;
