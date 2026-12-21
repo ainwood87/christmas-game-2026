@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Secure Login</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+  .dicon, #icon, #icon2, #icon3, #icon4, #goat, button, .bar { -webkit-user-select: none; user-select: none; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #0d1117; color: #e6edf3; font-family: "Courier New", monospace;
+    transition: background .5s;
+  }
+  .win {
+    width: min(560px, 92vw); background: #161b22; border: 2px solid #30363d; border-radius: 10px;
+    box-shadow: 0 10px 40px #000a; overflow: hidden;
+  }
+  .bar { background: #21262d; padding: 8px 12px; font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .bar span.t { margin-left: 8px; color: #8b949e; }
+  .body { padding: 28px; text-align: center; }
+  h1 { margin: 0 0 6px; font-size: 24px; }
+  p.sub { color: #8b949e; margin: 0 0 22px; }
+  input {
+    width: 100%; font: inherit; font-size: 32px; letter-spacing: 10px; text-align: center;
+    text-transform: uppercase; padding: 12px; background: #0d1117; color: #7ee787;
+    border: 2px solid #30363d; border-radius: 8px; outline: none;
+  }
+  input:focus { border-color: #58a6ff; }
+  .row { display: flex; gap: 10px; align-items: stretch; justify-content: center; }
+  #lock {
+    display: none; font-size: 32px; letter-spacing: 10px; padding: 12px 12px 12px 22px;
+    background: #12301a; color: #7ee787; border: 2px solid #238636; border-radius: 8px;
+  }
+  #lock::after { content: " 🔒"; letter-spacing: 0; font-size: 20px; }
+  .locked input { width: 110px; }
+  button {
+    margin-top: 16px; font: inherit; font-size: 18px; padding: 10px 28px; border: 0; border-radius: 8px;
+    background: #238636; color: #fff; cursor: pointer;
+  }
+  button:hover { background: #2ea043; }
+  #msg { min-height: 64px; margin-top: 18px; font-size: 17px; line-height: 1.4; }
+  .bad { color: #ff7b72; } .warn { color: #e3b341; }
+  @keyframes shake { 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)} }
+  .shake { animation: shake .3s; }
+
+  #icon { position: fixed; top: 20px; left: 20px; width: 90px; text-align: center; cursor: pointer;
+    font-size: 14px; color: #e6edf3; padding: 6px; border-radius: 6px; user-select: none; }
+  #icon:hover, #icon:focus { background: #ffffff22; outline: none; }
+  #icon .ico { font-size: 46px; }
+  #icon3 { position: fixed; top: 220px; left: 20px; width: 90px; text-align: center; cursor: pointer;
+    font-size: 14px; padding: 6px; border-radius: 6px; user-select: none; }
+  #icon3:hover, #icon3:focus { background: #ffffff22; outline: none; }
+  #icon3 .ico { font-size: 46px; }
+  #sheepHud { background: #21262d; padding: 8px 12px; font-size: 14px; text-align: left; }
+  #sc { display: block; width: 100%; image-rendering: pixelated; touch-action: none; background: #3a8a2e; }
+  #icon4 { position: fixed; top: 320px; left: 20px; width: 90px; text-align: center; cursor: pointer;
+    font-size: 14px; padding: 6px; border-radius: 6px; user-select: none; }
+  #icon4:hover, #icon4:focus { background: #ffffff22; outline: none; }
+  #icon4 .ico { font-size: 46px; }
+  #pizzaHud { background: #21262d; padding: 8px 12px; font-size: 14px; text-align: left; }
+  #pz { display: block; width: 100%; image-rendering: pixelated; touch-action: none; background: #8d949b; cursor: crosshair; }
+  #icon5 { position: fixed; top: 420px; left: 20px; width: 90px; text-align: center; cursor: pointer;
+    font-size: 14px; padding: 6px; border-radius: 6px; user-select: none; }
+  #icon5:hover, #icon5:focus { background: #ffffff22; outline: none; }
+  #icon5 .ico { font-size: 46px; }
+  #fishHud { background: #21262d; padding: 8px 12px; font-size: 14px; text-align: left; }
+  #fs { display: block; width: 100%; image-rendering: pixelated; touch-action: none; background: #4c9a2a; }
+  #icon2 { position: fixed; top: 120px; left: 20px; width: 90px; text-align: center; cursor: pointer;
+    font-size: 14px; padding: 6px; border-radius: 6px; user-select: none; }
+  #icon2:hover, #icon2:focus { background: #ffffff22; outline: none; }
+  #icon2 .ico { font-size: 46px; }
+  .overlay { display: none; position: fixed; inset: 0; background: #0008; align-items: center;
+    justify-content: center; z-index: 4; }
+  #tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px;
+    background: #21262d; font-size: 13px; }
+  #tools button { margin: 0; font-size: 13px; padding: 4px 10px; background: #30363d; }
+  #tools button:hover { background: #484f58; }
+  #tools input[type=range] { width: 90px; padding: 0; font-size: 13px; border: 0; letter-spacing: 0; }
+  .sw { display: inline-block; width: 22px; height: 22px; margin-right: 3px; border: 2px solid #0008;
+    border-radius: 4px; cursor: pointer; vertical-align: middle; }
+  .sw.on { border-color: #fff; }
+  #pc { display: block; width: 100%; background: #fff; touch-action: none; cursor: crosshair; }
+  #notepad { display: none; position: fixed; inset: 0; background: #0008; align-items: center;
+    justify-content: center; z-index: 4; }
+  #notepad .win { background: #fdf6e3; color: #222; }
+  #notepad .bar { background: #d8d2bf; color: #333; }
+  #notepad .bar .t { color: #333; }
+  #noteText { margin: 0; padding: 24px; font: inherit; font-size: 18px; line-height: 1.6;
+    white-space: pre-wrap; text-align: left; }
+  #win { display: none; position: fixed; inset: 0; background: radial-gradient(#2d6a1f, #0b2a08);
+    align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 20px; z-index: 5; }
+  #win h2 { font-size: clamp(32px, 7vw, 64px); margin: 10px 0; color: #fff27a; text-shadow: 3px 3px #000; }
+  #win p { font-size: clamp(18px, 3.5vw, 30px); max-width: 800px; }
+  #goat { font-size: clamp(90px, 22vw, 220px); animation: bounce .6s infinite alternate; cursor: pointer; }
+  @keyframes bounce { from { transform: translateY(0) rotate(-8deg);} to { transform: translateY(-40px) rotate(8deg);} }
+  #c { position: fixed; inset: 0; pointer-events: none; z-index: 6; }
+</style>
+</head>
+<body>
+<div class="win" id="login">
+  <div class="bar"><span class="dot" style="background:#ff5f56"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span><span class="t">secure_login.exe</span></div>
+  <div class="body">
+    <h1>🔒 Restricted Access</h1>
+    <p class="sub">Enter the secret password to unlock your Christmas surprise.</p>
+    <form id="f" autocomplete="off">
+      <div class="row">
+        <span id="lock">GOAT</span>
+        <input id="pw" maxlength="4" autofocus spellcheck="false" autocapitalize="characters" aria-label="password">
+      </div>
+<button type="submit">Unlock</button>
+    </form>
+    <div id="msg"></div>
+  </div>
+</div>
+
+<div id="icon" title="Open hints.txt" tabindex="0" role="button">
+  <div class="ico">📄</div><div>hints.txt</div>
+</div>
+<div id="notepad">
+  <div class="win">
+    <div class="bar"><span class="dot" style="background:#ff5f56;cursor:pointer" id="closeNote"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span><span class="t">hints.txt - Notepad</span></div>
+    <pre id="noteText"></pre>
+  </div>
+</div>
+
+<div id="icon2" class="dicon" title="Open Squiggle" tabindex="0" role="button">
+  <div class="ico">🎨</div><div>Squiggle.exe</div>
+</div>
+<div id="paint" class="overlay">
+  <div class="win" style="width:min(640px,94vw)">
+    <div class="bar"><span class="dot" style="background:#ff5f56;cursor:pointer" id="closePaint"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span><span class="t">Squiggle - untitled.png</span></div>
+    <div id="tools">
+      <span id="swatches"></span>
+      <label>Size <input type="range" id="size" min="2" max="40" value="8"></label>
+      <button type="button" id="eraser">Eraser</button>
+      <button type="button" id="stamp">⭐ Stamp</button>
+      <button type="button" id="clear">Clear</button>
+      <button type="button" id="save">Save</button>
+    </div>
+    <canvas id="pc" width="600" height="380"></canvas>
+  </div>
+</div>
+
+<div id="icon3" class="dicon" title="Open Sheep Sim" tabindex="0" role="button">
+  <div class="ico">🐑</div><div>SheepSim.exe</div>
+</div>
+<div id="sheep" class="overlay">
+  <div class="win" style="width:min(640px,94vw)">
+    <div class="bar"><span class="dot" style="background:#ff5f56;cursor:pointer" id="closeSheep"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span><span class="t">Sheep Sim - 8-bit edition</span></div>
+    <div id="sheepHud">Grass eaten: <b id="eaten">0</b> &nbsp;|&nbsp; Arrow keys / WASD or tap to move</div>
+    <canvas id="sc" width="160" height="96"></canvas>
+  </div>
+</div>
+
+<div id="icon4" class="dicon" title="Open Pizza Face" tabindex="0" role="button">
+  <div class="ico">🍕</div><div>PizzaFace.exe</div>
+</div>
+<div id="pizza" class="overlay">
+  <div class="win" style="width:min(680px,94vw)">
+    <div class="bar"><span class="dot" style="background:#ff5f56;cursor:pointer" id="closePizza"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span><span class="t">Pizza Face - brought to you by Mamma Mia Pizza</span></div>
+    <div id="pizzaHud">Faces pizza'd: <b id="faces">0</b> &nbsp;|&nbsp; Move: &larr; &rarr; / A D &nbsp;|&nbsp; Throw: Space, or tap/click &nbsp;|&nbsp; Eat: &darr; / S, or tap the chef &nbsp;|&nbsp; Eaten: <b id="eatenPz">0</b></div>
+    <canvas id="pz" width="320" height="192"></canvas>
+  </div>
+</div>
+
+<div id="icon5" class="dicon" title="Open Gone Fishin" tabindex="0" role="button">
+  <div class="ico">🎣</div><div>GoneFishin.exe</div>
+</div>
+<div id="fish" class="overlay">
+  <div class="win" style="width:min(680px,94vw)">
+    <div class="bar"><span class="dot" style="background:#ff5f56;cursor:pointer" id="closeFish"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span><span class="t">Gone Fishin'</span></div>
+    <div id="fishHud">Fish caught: <b id="fishN">0</b> &nbsp;|&nbsp; Biggest: <b id="fishBest">-</b> &nbsp;|&nbsp; Move lure: arrows / drag &nbsp;|&nbsp; Hook &amp; reel: Space / hold REEL</div>
+    <canvas id="fs" width="320" height="192"></canvas>
+  </div>
+</div>
+
+<div id="win">
+  <div id="goat" title="Maaaa!">🐐</div>
+  <h2>ACCESS GRANTED!</h2>
+  <p>Merry Christmas! <b>GOAT SIMULATOR 3</b> is waiting for you on both the<br><b>Nintendo Switch</b> and the <b>Nintendo Switch 2</b>! 🎮🎮🎄</p>
+  <p style="font-size:clamp(16px,2.5vw,22px);color:#c9f7c0">Two copies, so you can each play on your own console. Go find them and start playing!</p>
+</div>
+<canvas id="c"></canvas>
+
+<script>
+// ---- Settings ----
+const PASSWORD = "GOAT", DIGIT = "3";
+const START_ATTEMPTS = 25;       // total tries at the start
+const MIN_AFTER_GOAT = 12;       // guarantees enough tries to brute-force 0-9
+let attempts = START_ATTEMPTS, goatFound = false;
+
+// Edit this text to change what hints.txt shows
+const HINT_TEXT =
+`In case I forget the password, I have hidden the letters around the house, attached to special memories from 2026.
+
+One letter can be found locked away with the Hero of Time.`;
+
+const $ = id => document.getElementById(id);
+$("noteText").textContent = HINT_TEXT;
+const note = $("notepad");
+$("icon").onclick = () => { note.style.display = "flex"; };
+$("icon").onkeydown = e => { if (e.key === "Enter" || e.key === " ") note.style.display = "flex"; };
+$("closeNote").onclick = () => { note.style.display = "none"; pw.focus(); };
+note.onclick = e => { if (e.target === note) { note.style.display = "none"; pw.focus(); } };
+addEventListener("keydown", e => { if (e.key === "Escape") { note.style.display = "none"; $("paint").style.display = "none"; closeSheep(); closePizza(); window.closeFish && window.closeFish(); } });
+
+// ---- Pizza Face: throw pizza at customers outside Mamma Mia Pizza ----
+const pizzaWin = $("pizza"), pz = $("pz"), pg = pz.getContext("2d");
+const LANES = [78, 112, 146], SKINS = ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac"];
+const SHIRTS = ["#3a86ff", "#8338ec", "#06a77d", "#ff7b00", "#d62828", "#2b2d42", "#ff69b4"];
+let pizzaOn = false, pzLast = 0, chefX = 160, chefDir = 0, folks = [], slices = [], splats = [], spawnT = 0.5, cooldown = 0, faces = 0, pzSteps = 0, eatT = 0, eatenPz = 0;
+function openPizza() { pizzaWin.style.display = "flex"; pizzaOn = true; pw.blur(); pzLast = performance.now(); requestAnimationFrame(pizzaLoop); }
+function closePizza() { pizzaOn = false; chefDir = 0; pizzaWin.style.display = "none"; }
+$("icon4").onclick = openPizza;
+$("icon4").onkeydown = e => { if (e.key === "Enter" || e.key === " ") openPizza(); };
+$("closePizza").onclick = () => { closePizza(); pw.focus(); };
+pizzaWin.onclick = e => { if (e.target === pizzaWin) { closePizza(); pw.focus(); } };
+function eatPizza() {
+  if (cooldown > 0) return;
+  cooldown = eatT = 0.8; eatenPz++; $("eatenPz").textContent = eatenPz;
+  blip(260); setTimeout(() => blip(220), 150); setTimeout(() => blip(260), 300);
+}
+function throwPizza() {
+  if (cooldown > 0) return;
+  cooldown = 0.25; slices.push({ x: chefX, y: 134, a: 0 }); blip(500);
+}
+addEventListener("keydown", e => {
+  if (!pizzaOn) return;
+  if (e.key === "ArrowLeft" || e.key === "a") { chefDir = -1; e.preventDefault(); }
+  else if (e.key === "ArrowRight" || e.key === "d") { chefDir = 1; e.preventDefault(); }
+  else if (e.key === " " || e.key === "ArrowUp" || e.key === "w") { throwPizza(); e.preventDefault(); }
+  else if (e.key === "ArrowDown" || e.key === "s") { eatPizza(); e.preventDefault(); }
+});
+addEventListener("keyup", e => {
+  if ((e.key === "ArrowLeft" || e.key === "a") && chefDir < 0) chefDir = 0;
+  if ((e.key === "ArrowRight" || e.key === "d") && chefDir > 0) chefDir = 0;
+});
+function pzPos(e) { const r = pz.getBoundingClientRect(); return (e.clientX - r.left) * pz.width / r.width; }
+pz.onpointerdown = e => {
+  const r = pz.getBoundingClientRect(), tx = pzPos(e), ty = (e.clientY - r.top) * pz.height / r.height;
+  if (Math.abs(tx - chefX) < 12 && ty > 135) { eatPizza(); return; }       // tap the chef to eat
+  chefX = Math.max(12, Math.min(pz.width - 12, tx)); throwPizza(); pz.dragging = true; pz.setPointerCapture(e.pointerId); };
+pz.onpointermove = e => { if (pz.dragging) chefX = Math.max(12, Math.min(pz.width - 12, pzPos(e))); };
+pz.onpointerup = () => { pz.dragging = false; };
+
+function pizzaLoop(now) {
+  if (!pizzaOn) return;
+  const dt = Math.max(0, Math.min((now - pzLast) / 1000, 0.05)); pzLast = now;
+  cooldown = Math.max(0, cooldown - dt); eatT = Math.max(0, eatT - dt); pzSteps += dt * 6;
+  chefX = Math.max(12, Math.min(pz.width - 12, chefX + chefDir * 140 * dt));
+
+  if ((spawnT -= dt) <= 0 && folks.length < 8) {
+    const dir = Math.random() < 0.5 ? 1 : -1, lane = LANES[Math.floor(Math.random() * 3)];
+    folks.push({ x: dir > 0 ? -10 : pz.width + 10, foot: lane, dir, v: 22 + Math.random() * 28,
+      skin: SKINS[Math.floor(Math.random() * 5)], shirt: SHIRTS[Math.floor(Math.random() * 7)],
+      hair: ["#2b1b0e", "#6b4423", "#d9a441", "#222", "#b5651d"][Math.floor(Math.random() * 5)],
+      hit: false, pause: 0, ph: Math.random() * 6 });
+    spawnT = 0.5 + Math.random() * 1.1;
+  }
+  folks.forEach(f => {
+    if (f.pause > 0) f.pause -= dt; else f.x += f.dir * f.v * (f.hit ? 1.6 : 1) * dt;
+  });
+  folks = folks.filter(f => f.x > -20 && f.x < pz.width + 20);
+
+  slices.forEach(s => {
+    s.y -= 200 * dt; s.a += dt * 14;
+    for (const f of folks) {
+      if (f.hit) continue;
+      if (Math.abs(s.x - f.x) < 8 && s.y > f.foot - 34 && s.y < f.foot - 12) {
+        f.hit = true; f.pause = 1.1; s.dead = true; faces++; $("faces").textContent = faces;
+        splats.push({ x: s.x, y: s.y, t: 0.5 }); blip(160); setTimeout(() => blip(110), 80);
+        break;
+      }
+    }
+    if (s.y < 44) s.dead = true;
+  });
+  slices = slices.filter(s => !s.dead);
+  splats.forEach(sp => sp.t -= dt); splats = splats.filter(sp => sp.t > 0);
+  drawPizzaWorld(); requestAnimationFrame(pizzaLoop);
+}
+function drawPizzaSlice(x, y, a) {
+  pg.fillStyle = "#d98c2b"; pg.beginPath(); pg.arc(x, y, 6, 0, 6.283); pg.fill();
+  pg.fillStyle = "#f5c542"; pg.beginPath(); pg.arc(x, y, 4.6, 0, 6.283); pg.fill();
+  pg.fillStyle = "#c1272d";
+  for (let i = 0; i < 3; i++) { pg.beginPath(); pg.arc(x + Math.cos(a + i * 2.09) * 2.6, y + Math.sin(a + i * 2.09) * 2.6, 1.2, 0, 6.283); pg.fill(); }
+}
+function drawPizzaWorld() {
+  pg.imageSmoothingEnabled = false;
+  // street and shopfront
+  pg.fillStyle = "#8d949b"; pg.fillRect(0, 0, pz.width, pz.height);
+  pg.fillStyle = "#7c838a"; for (let x = 0; x < pz.width; x += 32) pg.fillRect(x, 44, 1, pz.height);
+  pg.fillStyle = "#b5523b"; pg.fillRect(0, 0, pz.width, 44);              // brick wall
+  pg.fillStyle = "#9c4430"; for (let y = 6; y < 44; y += 8) for (let x = (y / 8) % 2 * 8; x < pz.width; x += 16) pg.fillRect(x, y, 1, 8);
+  pg.fillStyle = "#1d1d1d"; pg.fillRect(60, 3, 200, 20);                  // sign board
+  pg.strokeStyle = "#f5c542"; pg.lineWidth = 1; pg.strokeRect(60.5, 3.5, 199, 19);
+  pg.fillStyle = "#f5c542"; pg.font = "bold 13px monospace"; pg.textAlign = "center"; pg.textBaseline = "middle";
+  pg.fillText("MAMMA MIA PIZZA", 160, 14);
+  pg.font = "12px serif"; pg.fillText("🍕", 72, 14); pg.fillText("🍕", 248, 14);
+  for (let x = 0; x < pz.width; x += 16) { pg.fillStyle = (x / 16) % 2 ? "#ffffff" : "#d62828"; pg.fillRect(x, 28, 16, 12); }   // awning
+  pg.fillStyle = "#00000033"; pg.fillRect(0, 40, pz.width, 4);
+
+  // people, back lane first
+  [...folks].sort((a, b) => a.foot - b.foot).forEach(drawPerson);
+  slices.forEach(s => drawPizzaSlice(s.x, s.y, s.a));
+  splats.forEach(sp => { pg.fillStyle = "#f5c542"; pg.font = "bold 10px monospace"; pg.fillText("SPLAT!", sp.x, sp.y - 8 - (0.5 - sp.t) * 20); });
+  drawChef();
+}
+function drawPerson(f) {
+  const x = Math.round(f.x), fy = f.foot, step = Math.floor(pzSteps + f.ph) % 2, hy = fy - 31;
+  pg.fillStyle = "#00000033"; pg.fillRect(x - 6, fy - 1, 12, 2);
+  pg.fillStyle = "#222"; pg.fillRect(x - 4, fy - 7, 3, 7 - (step && !f.pause ? 1 : 0)); pg.fillRect(x + 1, fy - 7, 3, 7 - (!step && !f.pause ? 1 : 0));  // legs
+  pg.fillStyle = f.shirt; pg.fillRect(x - 6, fy - 19, 12, 12);              // body
+  pg.fillStyle = f.skin; pg.fillRect(x - 8, fy - 18, 2, 8); pg.fillRect(x + 6, fy - 18, 2, 8);   // arms
+  pg.fillRect(x - 5, hy, 10, 11);                                           // head
+  pg.fillStyle = f.hair; pg.fillRect(x - 5, hy - 1, 10, 3);
+  if (!f.hit) {
+    pg.fillStyle = "#111"; pg.fillRect(x - 3, hy + 4, 2, 2); pg.fillRect(x + 1, hy + 4, 2, 2); pg.fillRect(x - 2, hy + 8, 4, 1);
+  } else {                                                                  // pizza to the face
+    pg.fillStyle = "#e8553a"; pg.fillRect(x - 5, hy + 2, 10, 8);
+    pg.fillStyle = "#f5c542"; pg.fillRect(x - 4, hy + 3, 4, 3); pg.fillRect(x + 1, hy + 5, 3, 3); pg.fillRect(x - 3, hy + 10, 2, 3); pg.fillRect(x + 2, hy + 10, 2, 2);
+    pg.fillStyle = "#c1272d"; pg.fillRect(x - 1, hy + 4, 2, 2); pg.fillRect(x + 2, hy + 3, 2, 2);
+    pg.fillStyle = "#fff"; pg.fillRect(x - 3, hy + 3, 1, 1); pg.fillRect(x + 2, hy + 6, 1, 1);
+    if (f.pause > 0) {                                                      // speech bubble
+      pg.fillStyle = "#fff"; pg.fillRect(x - 28, hy - 18, 56, 12); pg.fillRect(x - 2, hy - 7, 4, 4);
+      pg.fillStyle = "#c1272d"; pg.font = "bold 9px monospace"; pg.fillText("MAMMA MIA!", x, hy - 12);
+    }
+  }
+}
+function drawChef() {
+  const x = Math.round(chefX), fy = 184;
+  pg.fillStyle = "#00000033"; pg.fillRect(x - 7, fy - 1, 14, 2);
+  pg.fillStyle = "#222"; pg.fillRect(x - 4, fy - 6, 3, 6); pg.fillRect(x + 1, fy - 6, 3, 6);
+  pg.fillStyle = "#ffffff"; pg.fillRect(x - 6, fy - 18, 12, 12);            // apron
+  pg.fillStyle = "#d62828"; pg.fillRect(x - 6, fy - 18, 12, 2);
+  pg.fillStyle = "#f1c27d"; pg.fillRect(x - 8, fy - 18, 2, 6); pg.fillRect(x + 6, fy - 18, 2, 6); pg.fillRect(x - 5, fy - 29, 10, 11);
+  pg.fillStyle = "#ffffff"; pg.fillRect(x - 6, fy - 37, 12, 8); pg.fillRect(x - 4, fy - 40, 8, 4);   // chef hat
+  pg.fillStyle = "#111"; pg.fillRect(x - 3, fy - 25, 2, 2); pg.fillRect(x + 1, fy - 25, 2, 2);
+  if (eatT > 0) {                                                           // chewing: mouth opens and closes
+    if (Math.floor(eatT * 10) % 2) { pg.fillStyle = "#7a1f1f"; pg.fillRect(x - 2, fy - 22, 4, 3); }
+    if (eatT > 0.4) drawPizzaSlice(x + 9, fy - 22, 0.5);
+    pg.fillStyle = "#f5c542"; pg.font = "bold 9px monospace"; pg.fillText("NOM!", x, fy - 46);
+  }
+  pg.fillStyle = "#111"; pg.fillRect(x - 4, fy - 21, 8, 1); pg.fillRect(x - 3, fy - 22, 1, 1); pg.fillRect(x + 2, fy - 22, 1, 1);   // moustache
+  if (cooldown <= 0 && eatT <= 0) drawPizzaSlice(x, fy - 46, 0.5);                       // pizza ready to throw
+}
+
+// ---- Gone Fishin': top-down pond fishing, Link's Awakening style, with Baelin ----
+(function () {
+  const win = $("fish"), cv = $("fs"), g = cv.getContext("2d");
+  const W = 320, H = 192, LINE = "Morning! Nice day for fishing aint it? A hyuck!";
+  const POND = { cx: 160, cy: 66, rx: 146, ry: 46 };
+  const DOCK = { x: 142, y: 96, w: 36, h: 44 }, ROD = { x: 190, y: 80 };
+  const BTN = { x: 288, y: 168, r: 18 };
+  const TYPES = [
+    { n: "Minnow", len: 9,  c: "#9fd3e6", str: 0.7, lb: [1, 2],   p: 0.45 },
+    { n: "Carp",   len: 13, c: "#f4a259", str: 1.0, lb: [3, 7],   p: 0.35 },
+    { n: "Bass",   len: 18, c: "#6a994e", str: 1.3, lb: [6, 12],  p: 0.17 },
+    { n: "Golden Whopper", len: 22, c: "#ffd400", str: 1.6, lb: [15, 25], p: 0.03 },
+  ];
+  let on = false, last = 0, t = 0, state = "float", stateT = 0, note = "";
+  let lure = { x: 190, y: 55 }, fishes = [], keys = {}, tgt = null, pressed = false, btnPtrs = 0, ptrMode = {};
+  let hooked = null, tension = 0, dist = 0, dist0 = 0, thrash = 0, thrashCool = 1, caught = 0, best = 0, dlg = null, showFish = null;
+
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function tone(f, d, type, vol) {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), gn = ac.createGain(), tt = ac.currentTime;
+      o.type = type || "square"; o.frequency.value = f; gn.gain.setValueAtTime(vol || 0.06, tt);
+      gn.gain.exponentialRampToValueAtTime(0.001, tt + d); o.connect(gn); gn.connect(ac.destination); o.start(tt); o.stop(tt + d); } catch (e) {}
+  }
+  function laugh() { [0, 110, 220, 330].forEach((d, i) => setTimeout(() => tone(i % 2 ? 190 : 240, 0.09, "square", 0.08), d)); }
+
+  function newFish(edge) {
+    let r = Math.random(), type = TYPES[0], acc = 0;
+    for (const ty of TYPES) { acc += ty.p; if (r < acc) { type = ty; break; } }
+    const a = rnd(0, 6.283), rr = Math.sqrt(Math.random());
+    const f = { type, x: POND.cx + Math.cos(a) * POND.rx * 0.9 * rr, y: POND.cy + Math.sin(a) * POND.ry * 0.9 * rr,
+      vx: rnd(-1, 1) * 20, vy: rnd(-1, 1) * 8, turn: rnd(1, 3), st: "swim", t: 0, cool: rnd(0, 2), lb: 0 };
+    f.lb = Math.round(rnd(type.lb[0], type.lb[1]) * 10) / 10;
+    if (edge) { f.x = Math.random() < 0.5 ? POND.cx - POND.rx + 8 : POND.cx + POND.rx - 8; f.y = POND.cy; }
+    return f;
+  }
+  function reset() {
+    fishes = []; for (let i = 0; i < 7; i++) fishes.push(newFish());
+    state = "float"; lure = { x: 190, y: 55 }; hooked = null; tension = 0; showFish = null; tgt = null; say();
+  }
+  function say() { dlg = { n: 0, hold: 0, laughed: false, shown: 0 }; }
+  function clampEllipse(p, pad) {
+    const rx = POND.rx - pad, ry = POND.ry - pad, nx = (p.x - POND.cx) / rx, ny = (p.y - POND.cy) / ry, d = Math.hypot(nx, ny);
+    if (d > 1) { p.x = POND.cx + nx / d * rx; p.y = POND.cy + ny / d * ry; }
+    if (p.x > DOCK.x - 4 && p.x < DOCK.x + DOCK.w + 4 && p.y > DOCK.y - 4) p.y = DOCK.y - 4;
+    const dx = p.x - ROD.x, dy = p.y - ROD.y, dd = Math.hypot(dx, dy);
+    if (dd < 22) { p.x = ROD.x + dx / (dd || 1) * 22; p.y = ROD.y + dy / (dd || 1) * 22; }
+  }
+
+  function open() { win.style.display = "flex"; on = true; pw.blur(); last = performance.now(); if (!fishes.length) reset(); else say(); requestAnimationFrame(loop); }
+  function close() { on = false; keys = {}; btnPtrs = 0; ptrMode = {}; win.style.display = "none"; }
+  window.closeFish = close;
+  $("icon5").onclick = open;
+  $("icon5").onkeydown = e => { if (e.key === "Enter" || e.key === " ") open(); };
+  $("closeFish").onclick = () => { close(); pw.focus(); };
+  win.onclick = e => { if (e.target === win) { close(); pw.focus(); } };
+
+  const MOVE = { ArrowUp: "u", w: "u", ArrowDown: "d", s: "d", ArrowLeft: "l", a: "l", ArrowRight: "r", d: "r" };
+  addEventListener("keydown", e => {
+    if (!on) return;
+    if (MOVE[e.key]) { keys[MOVE[e.key]] = true; tgt = null; e.preventDefault(); }
+    else if (e.key === " ") { if (!keys.space) pressed = true; keys.space = true; e.preventDefault(); }
+  });
+  addEventListener("keyup", e => { if (MOVE[e.key]) keys[MOVE[e.key]] = false; if (e.key === " ") keys.space = false; });
+  function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+  cv.onpointerdown = e => {
+    cv.setPointerCapture(e.pointerId); const p = pos(e);
+    if (state === "reel" || Math.hypot(p.x - BTN.x, p.y - BTN.y) < BTN.r + 6) { ptrMode[e.pointerId] = "btn"; btnPtrs++; pressed = true; }
+    else { ptrMode[e.pointerId] = "move"; tgt = p; }
+  };
+  cv.onpointermove = e => { if (ptrMode[e.pointerId] === "move") tgt = pos(e); };
+  const up = e => { if (ptrMode[e.pointerId] === "btn") btnPtrs = Math.max(0, btnPtrs - 1); delete ptrMode[e.pointerId]; };
+  cv.onpointerup = cv.onpointercancel = up;
+
+  function loop(now) {
+    if (!on) return;
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now; t += dt;
+    update(dt); draw(); pressed = false; requestAnimationFrame(loop);
+  }
+  function update(dt) {
+    const holding = keys.space || btnPtrs > 0;
+    // dialogue: typewriter, then a laugh
+    if (dlg) {
+      const before = Math.floor(dlg.n); dlg.n += dt * 28;
+      if (Math.floor(dlg.n) % 3 === 0 && Math.floor(dlg.n) !== before && dlg.n < LINE.length) tone(520, 0.03, "square", 0.03);
+      if (dlg.n >= LINE.length) { if (!dlg.laughed) { dlg.laughed = true; laugh(); } dlg.hold += dt; if (dlg.hold > 2.2) dlg = null; }
+    }
+    // fish swim in every state; the hooked one is placed by the reel logic
+    fishes.forEach(f => { if (f !== hooked) swim(f, dt); });
+
+    if (state === "float") {
+      const dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), dy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0), len = Math.hypot(dx, dy) || 1;
+      if (dx || dy) { lure.x += dx / len * 70 * dt; lure.y += dy / len * 70 * dt; }
+      else if (tgt) { const tx = tgt.x - lure.x, ty = tgt.y - lure.y, d = Math.hypot(tx, ty); if (d > 2) { const s = Math.min(d, 80 * dt); lure.x += tx / d * s; lure.y += ty / d * s; } }
+      clampEllipse(lure, 4);
+      if (pressed && !fishes.some(f => f.st === "bite")) {
+        const nib = fishes.find(f => f.st === "nibble");
+        if (nib) { nib.st = "swim"; nib.cool = 4; nib.vx = rnd(-1, 1) * 40; nib.vy = rnd(-1, 1) * 20; tone(200, 0.15, "sawtooth"); }
+        else tone(300, 0.06, "square", 0.03);
+      }
+    } else if (state === "reel") {
+      reel(dt, holding);
+    } else {
+      stateT -= dt;
+      if (stateT <= 0) { state = "float"; lure = { x: 190, y: 55 }; showFish = null; hooked = null; tgt = null; }
+    }
+  }
+  function swim(f, dt) {
+    f.cool -= dt; f.turn -= dt;
+    if (f.st === "swim") {
+      if (f.turn <= 0) { const a = rnd(0, 6.283), sp = rnd(10, 26); f.vx = Math.cos(a) * sp; f.vy = Math.sin(a) * sp * 0.5; f.turn = rnd(1, 3); }
+      if (state === "float" && f.cool <= 0 && !fishes.some(o => o.st === "nibble" || o.st === "bite")) {
+        const dx = lure.x - f.x, dy = lure.y - f.y, d = Math.hypot(dx, dy);
+        if (d < 70) { f.vx += (dx / d * 32 - f.vx) * dt * 2; f.vy += (dy / d * 32 - f.vy) * dt * 2; }
+        if (d < 8) { f.st = "nibble"; f.t = rnd(0.6, 1.1); }
+      }
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      const p = { x: f.x, y: f.y }; clampEllipse(p, 6);
+      if (p.x !== f.x) f.vx = -f.vx; if (p.y !== f.y) f.vy = -f.vy; f.x = p.x; f.y = p.y;
+    } else if (f.st === "nibble") {
+      f.x += (lure.x - f.x) * dt * 6; f.y += (lure.y - f.y) * dt * 6; f.t -= dt;
+      if (f.t <= 0) { f.st = "bite"; f.t = 0.8; tone(880, 0.12, "square", 0.08); }
+    } else if (f.st === "bite") {
+      f.x += (lure.x - f.x) * dt * 6; f.y += (lure.y - f.y) * dt * 6; f.t -= dt;
+      if (pressed) hook(f);
+      else if (f.t <= 0) { f.st = "swim"; f.cool = 3; f.vx = rnd(-1, 1) * 40; f.vy = rnd(-1, 1) * 20; }
+    }
+  }
+  function hook(f) {
+    f.st = "hooked"; hooked = f; state = "reel";
+    dist = dist0 = Math.max(40, Math.hypot(f.x - ROD.x, f.y - ROD.y)); f.ang = Math.atan2(f.y - ROD.y, f.x - ROD.x);
+    tension = 20; thrash = 0; thrashCool = rnd(0.6, 1.2); tone(660, 0.1); setTimeout(() => tone(990, 0.12), 100);
+  }
+  function reel(dt, holding) {
+    const f = hooked;
+    thrashCool -= dt;
+    if (thrash > 0) thrash -= dt; else if (thrashCool <= 0) { thrash = rnd(0.6, 1.1); thrashCool = rnd(1.0, 2.4); tone(150, 0.2, "sawtooth", 0.07); }
+    if (holding) { dist -= 26 * dt; tension += (thrash > 0 ? 95 : 28) * dt; } else { tension -= 45 * dt; if (thrash <= 0) dist += 4 * dt; }
+    if (thrash > 0) dist += 26 * f.type.str * dt;
+    tension = Math.max(0, Math.min(100, tension));
+    f.ang += Math.sin(t * 5) * 0.4 * dt;
+    f.x = ROD.x + Math.cos(f.ang) * dist; f.y = ROD.y + Math.sin(f.ang) * dist;
+    const p = { x: f.x, y: f.y }; clampEllipse(p, 4); f.x = p.x; f.y = p.y;
+    f.vx = Math.cos(f.ang) * -1;
+    lure.x = f.x; lure.y = f.y;
+    if (tension >= 100) lose("The line snapped!");
+    else if (dist > dist0 + 70) lose("It got away!");
+    else if (dist <= 24) land(f);
+  }
+  function lose(msg) {
+    state = "lost"; stateT = 2.6; note = msg; tone(120, 0.4, "sawtooth", 0.08);
+    hooked.st = "swim"; hooked.cool = 5; hooked.vx = rnd(-1, 1) * 40; hooked.vy = rnd(-1, 1) * 20; hooked.turn = 2; say();
+  }
+  function land(f) {
+    state = "caught"; stateT = 3.2; caught++; if (f.lb > best) best = f.lb;
+    $("fishN").textContent = caught; $("fishBest").textContent = best + " lb";
+    note = f.type.n + " - " + f.lb + " lb!"; showFish = f; say();
+    [523, 659, 784, 1047].forEach((fr, i) => setTimeout(() => tone(fr, 0.15, "square", 0.08), i * 110));
+    fishes.splice(fishes.indexOf(f), 1); fishes.push(newFish(true));
+  }
+
+  function drawFish(f, x, y, vx, a, scale) {
+    const L = f.type.len * (scale || 1), d = vx >= 0 ? 1 : -1;
+    g.globalAlpha = a; g.fillStyle = f.type.c;
+    g.beginPath(); g.ellipse(x, y, L / 2, L / 4 + 0.5, 0, 0, 6.283); g.fill();
+    g.beginPath(); g.moveTo(x - d * L / 2, y); g.lineTo(x - d * (L / 2 + L / 3), y - L / 4); g.lineTo(x - d * (L / 2 + L / 3), y + L / 4); g.fill();
+    g.fillStyle = "#111"; g.fillRect(Math.round(x + d * L / 4), Math.round(y - 1), 1, 1);
+    g.globalAlpha = 1;
+  }
+  function wrap(text, n) {
+    const out = []; let line = "";
+    text.split(" ").forEach(w => { if ((line + " " + w).trim().length > n) { out.push(line); line = w; } else line = (line + " " + w).trim(); });
+    out.push(line); return out;
+  }
+  function draw() {
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = "#4c9a2a"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#43891f"; for (let i = 0; i < 40; i++) g.fillRect((i * 53) % W, 118 + (i * 31) % 74, 2, 1);
+    // pond
+    g.fillStyle = "#c9b27c"; g.beginPath(); g.ellipse(POND.cx, POND.cy, POND.rx + 4, POND.ry + 4, 0, 0, 6.283); g.fill();
+    g.fillStyle = "#2f7fb8"; g.beginPath(); g.ellipse(POND.cx, POND.cy, POND.rx, POND.ry, 0, 0, 6.283); g.fill();
+    g.strokeStyle = "#ffffff44"; g.lineWidth = 1;
+    for (let i = 0; i < 6; i++) { const rx = 40 + i * 41, ry = 24 + (i * 17) % 60, r = 3 + (t * 4 + i * 2) % 6;
+      g.globalAlpha = 1 - r / 9; g.beginPath(); g.ellipse(rx, ry, r, r / 2, 0, 0, 6.283); g.stroke(); }
+    g.globalAlpha = 1;
+    g.fillStyle = "#2e8b3d"; [[60, 50], [250, 78], [110, 94], [230, 36]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 7, 4, 0, 0, 6.283); g.fill(); });
+    // fish under the surface
+    fishes.forEach(f => { if (f !== hooked) drawFish(f, f.x, f.y + (f.st === "nibble" ? Math.sin(t * 30) : 0), f.vx, 0.55, 1); });
+    // dock
+    g.fillStyle = "#8b5a2b"; g.fillRect(DOCK.x, DOCK.y, DOCK.w, DOCK.h);
+    g.fillStyle = "#6b4423"; for (let y = DOCK.y + 4; y < DOCK.y + DOCK.h; y += 6) g.fillRect(DOCK.x, y, DOCK.w, 1);
+    drawBaelin();
+    // line, lure, hooked fish
+    g.strokeStyle = "#f2f2f2"; g.lineWidth = 1; g.beginPath(); g.moveTo(ROD.x, ROD.y); g.lineTo(lure.x, lure.y); g.stroke();
+    const bob = fishes.some(f => f.st === "nibble") ? Math.sin(t * 40) * 1.5 : Math.sin(t * 3) * 0.6;
+    if (state !== "reel") { g.fillStyle = "#fff"; g.fillRect(Math.round(lure.x) - 2, Math.round(lure.y + bob) - 2, 4, 2); g.fillStyle = "#e63946"; g.fillRect(Math.round(lure.x) - 2, Math.round(lure.y + bob), 4, 2); }
+    if (hooked && state === "reel") drawFish(hooked, hooked.x + (thrash > 0 ? Math.sin(t * 60) * 1.5 : 0), hooked.y, hooked.vx, 1, 1);
+    const bite = fishes.find(f => f.st === "bite");
+    if (bite) { g.fillStyle = "#ffd400"; g.font = "bold 16px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("!", lure.x, lure.y - 12); }
+    // tension meter
+    if (state === "reel") {
+      g.fillStyle = "#000a"; g.fillRect(100, 4, 120, 10);
+      g.fillStyle = tension < 60 ? "#4cc94c" : tension < 85 ? "#f5c542" : "#e63946"; g.fillRect(101, 5, 118 * tension / 100, 8);
+      g.fillStyle = "#fff"; g.font = "bold 8px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(thrash > 0 ? "LET GO!" : "REEL!", 160, 24);
+    }
+    // catch / loss banner
+    if (state === "caught" && showFish) {
+      drawFish(showFish, 160, 52 + Math.sin(t * 6) * 2, 1, 1, 3.5);
+      g.fillStyle = "#000b"; g.fillRect(70, 74, 180, 16); g.fillStyle = "#ffd400"; g.font = "bold 10px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(note, 160, 82);
+    } else if (state === "lost") {
+      g.fillStyle = "#000b"; g.fillRect(80, 40, 160, 16); g.fillStyle = "#ff6b6b"; g.font = "bold 10px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(note, 160, 48);
+    }
+    // REEL button (touch friendly)
+    const held = keys.space || btnPtrs > 0;
+    g.fillStyle = held ? "#b02a2a" : "#e63946"; g.beginPath(); g.arc(BTN.x, BTN.y, BTN.r, 0, 6.283); g.fill();
+    g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke();
+    g.fillStyle = "#fff"; g.font = "bold 9px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("REEL", BTN.x, BTN.y);
+    // dialogue box
+    if (dlg) {
+      g.fillStyle = "#111"; g.fillRect(6, 146, 246, 42); g.strokeStyle = "#fff"; g.lineWidth = 2; g.strokeRect(7, 147, 244, 40);
+      g.fillStyle = "#ffd400"; g.font = "bold 8px monospace"; g.textAlign = "left"; g.textBaseline = "top"; g.fillText("BAELIN", 12, 151);
+      g.fillStyle = "#fff"; g.font = "9px monospace";
+      wrap(LINE.slice(0, Math.floor(dlg.n)), 40).forEach((l, i) => g.fillText(l, 12, 163 + i * 11));
+    }
+  }
+  function drawBaelin() {
+    const x = 160, fy = 138, talk = dlg && dlg.n < LINE.length && Math.floor(t * 10) % 2;
+    g.fillStyle = "#00000033"; g.fillRect(x - 8, fy - 1, 16, 2);
+    g.fillStyle = "#3d3d3d"; g.fillRect(x - 5, fy - 8, 4, 8); g.fillRect(x + 1, fy - 8, 4, 8);
+    g.fillStyle = "#5b7b9a"; g.fillRect(x - 7, fy - 22, 14, 15);                    // overalls
+    g.fillStyle = "#c9b27c"; g.fillRect(x - 7, fy - 22, 14, 5);
+    g.fillStyle = "#e0ac69"; g.fillRect(x - 5, fy - 33, 10, 11);                    // face
+    g.fillStyle = "#d9d9d9"; g.fillRect(x - 5, fy - 26, 10, 6); g.fillRect(x - 6, fy - 30, 2, 8); g.fillRect(x + 4, fy - 30, 2, 8);   // grey beard
+    g.fillStyle = "#111"; g.fillRect(x - 3, fy - 30, 2, 2); g.fillRect(x + 1, fy - 30, 2, 2);
+    g.fillStyle = talk ? "#7a1f1f" : "#999"; g.fillRect(x - 2, fy - 25, 4, talk ? 3 : 1);
+    g.fillStyle = "#d9b95b"; g.fillRect(x - 10, fy - 35, 20, 3); g.fillRect(x - 5, fy - 40, 10, 6);   // straw hat
+    g.fillStyle = "#b8963a"; g.fillRect(x - 5, fy - 36, 10, 1);
+    g.strokeStyle = "#6b4a2b"; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 6, fy - 17); g.lineTo(ROD.x, ROD.y); g.stroke();   // rod
+    g.fillStyle = "#e0ac69"; g.fillRect(x + 5, fy - 19, 3, 3);
+  }
+})();
+
+// ---- Sheep Sim: tiny 8-bit grazing game ----
+const sheepWin = $("sheep"), sc = $("sc"), sg = sc.getContext("2d");
+const TILE = 8, COLS = 20, ROWS = 12;
+const SPRITE = [
+  "..wwwww....",
+  ".wwwwwwwkk.",
+  "wwwwwwwwkek",
+  "wwwwwwwwkkk",
+  ".wwwwwwwkk.",
+  "..wwwww....",
+  "..l..l.....",
+  "..l..l.....",
+];
+const PAL = { w: "#f4f4f4", k: "#2b2b2b", e: "#ffffff", l: "#2b2b2b" };
+let grass, sx, sy, face, steps, eaten, sheepOn = false, target = null, lastT = 0;
+const held = {};
+let dog = null, dogTimer = 4, flash = 0, dogSteps = 0;
+const DOG = [
+  "......b.b.",
+  "b.bbbbbbbb",
+  ".bbbbbbbek",
+  ".bbbbbbbbb",
+  ".b.b..b.b.",
+  ".b.b..b.b.",
+];
+function sheepReset() {
+  grass = Array.from({ length: ROWS * COLS }, () => ({ regrow: 0 }));
+  sx = 74; sy = 44; face = 1; steps = 0; eaten = 0; target = null; dog = null; dogTimer = 4; flash = 0; $("eaten").textContent = 0;
+}
+sheepReset();
+function blip(f) {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = "square"; o.frequency.setValueAtTime(f, t); o.frequency.setValueAtTime(f * 1.5, t + 0.05);
+    g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.12); } catch (e) {}
+}
+function openSheep() { sheepWin.style.display = "flex"; sheepOn = true; pw.blur(); lastT = performance.now(); requestAnimationFrame(sheepLoop); }
+function closeSheep() { sheepOn = false; sheepWin.style.display = "none"; }
+$("icon3").onclick = openSheep;
+$("icon3").onkeydown = e => { if (e.key === "Enter" || e.key === " ") openSheep(); };
+$("closeSheep").onclick = () => { closeSheep(); pw.focus(); };
+sheepWin.onclick = e => { if (e.target === sheepWin) { closeSheep(); pw.focus(); } };
+const KEYMAP = { ArrowUp: "u", w: "u", ArrowDown: "d", s: "d", ArrowLeft: "l", a: "l", ArrowRight: "r", d: "r" };
+addEventListener("keydown", e => { const k = KEYMAP[e.key]; if (k && sheepOn) { held[k] = true; target = null; e.preventDefault(); } });
+addEventListener("keyup", e => { const k = KEYMAP[e.key]; if (k) held[k] = false; });
+function setTarget(e) { const r = sc.getBoundingClientRect();
+  target = { x: (e.clientX - r.left) * sc.width / r.width, y: (e.clientY - r.top) * sc.height / r.height }; }
+sc.onpointerdown = e => { sc.setPointerCapture(e.pointerId); setTarget(e); sc.dragging = true; };
+sc.onpointermove = e => { if (sc.dragging) setTarget(e); };
+sc.onpointerup = () => { sc.dragging = false; };
+
+function sheepLoop(now) {
+  if (!sheepOn) return;
+  const dt = Math.max(0, Math.min((now - lastT) / 1000, 0.05)); lastT = now;
+  let dx = (held.r ? 1 : 0) - (held.l ? 1 : 0), dy = (held.d ? 1 : 0) - (held.u ? 1 : 0);
+  if (!dx && !dy && target) {
+    const tx = target.x - (sx + 5), ty = target.y - (sy + 4), d = Math.hypot(tx, ty);
+    if (d > 2) { dx = tx / d; dy = ty / d; } else target = null;
+  }
+  const len = Math.hypot(dx, dy) || 1, sp = 38;
+  if (dx || dy) { sx += dx / len * sp * dt; sy += dy / len * sp * dt; steps += dt * 8; if (dx) face = dx > 0 ? 1 : -1; }
+  sx = Math.max(0, Math.min(sc.width - 11, sx)); sy = Math.max(0, Math.min(sc.height - 8, sy));
+
+  // Eat the grass under the sheep's mouth
+  const mx = sx + (face > 0 ? 9 : 1), my = sy + 3;
+  const idx = Math.floor(my / TILE) * COLS + Math.floor(mx / TILE), g = grass[idx];
+  if (g && g.regrow === 0) {
+    g.regrow = now + 8000 + Math.random() * 8000; eaten++; $("eaten").textContent = eaten; blip(300 + Math.random() * 100);
+  }
+  grass.forEach(t => { if (t.regrow && now > t.regrow) t.regrow = 0; });
+  // A fast dog zooms past now and then; touching it just flashes the sheep red
+  flash = Math.max(0, flash - dt);
+  if (!dog && (dogTimer -= dt) <= 0) {
+    const fromLeft = Math.random() < 0.5;
+    dog = { x: fromLeft ? -12 : sc.width + 2, y: Math.random() * (sc.height - 6), v: (fromLeft ? 1 : -1) * 110, hit: false };
+  }
+  if (dog) {
+    // Home in on the sheep's height (faster than the sheep can walk) so the dog always connects
+    const dy2 = (sy + 1) - dog.y; dog.y += Math.sign(dy2) * Math.min(Math.abs(dy2), 70 * dt);
+    dog.x += dog.v * dt; dogSteps += dt * 14;
+    if (!dog.hit && dog.x < sx + 11 && dog.x + 10 > sx && dog.y < sy + 8 && dog.y + 6 > sy) {
+      dog.hit = true; flash = 0.7; blip(120);
+    }
+    if (dog.x < -14 || dog.x > sc.width + 4) { dog = null; dogTimer = 3 + Math.random() * 4; }
+  }
+  drawSheepWorld(); requestAnimationFrame(sheepLoop);
+}
+function drawSheepWorld() {
+  for (let i = 0; i < grass.length; i++) {
+    const x = (i % COLS) * TILE, y = Math.floor(i / COLS) * TILE;
+    if (grass[i].regrow === 0) {                      // tall grass
+      sg.fillStyle = "#2e7d24"; sg.fillRect(x, y, TILE, TILE);
+      sg.fillStyle = "#58b13f";
+      for (let b = 0; b < 3; b++) { const bx = x + ((i * 7 + b * 3) % 7), by = y + ((i * 5 + b * 2) % 5) + 1; sg.fillRect(bx, by, 1, 3); }
+    } else {                                          // nibbled stubble
+      sg.fillStyle = "#79c35a"; sg.fillRect(x, y, TILE, TILE);
+      sg.fillStyle = "#6bb04e"; sg.fillRect(x + (i * 3) % 6, y + (i * 5) % 6, 1, 1);
+    }
+  }
+  const frame = Math.floor(steps) % 2;
+  SPRITE.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c]; if (ch === ".") continue;
+      if (ch === "l" && ((c === 2) === (frame === 0)) && r === 7) continue;   // leg shuffle
+      sg.fillStyle = (ch === "w" && flash > 0 && Math.floor(flash * 14) % 2 === 0) ? "#ff3b3b" : PAL[ch];
+      const cc = face > 0 ? c : row.length - 1 - c;
+      sg.fillRect(Math.round(sx) + cc, Math.round(sy) + r, 1, 1);
+    }
+  });
+  if (dog) {
+    const df = Math.floor(dogSteps) % 2, right = dog.v > 0;
+    DOG.forEach((row, r) => {
+      for (let c = 0; c < row.length; c++) {
+        const ch = row[c]; if (ch === ".") continue;
+        if (r === 5 && ch === "b" && (c === 1 || c === 3 ? df === 0 : df === 1)) continue;   // running legs
+        sg.fillStyle = ch === "b" ? "#a0642a" : ch === "e" ? "#ffffff" : "#1a1a1a";
+        sg.fillRect(Math.round(dog.x) + (right ? c : row.length - 1 - c), Math.round(dog.y) + r, 1, 1);
+      }
+    });
+  }
+}
+
+// ---- Squiggle: quick and dirty paint ----
+const paint = $("paint"), pc = $("pc"), px = pc.getContext("2d");
+px.fillStyle = "#fff"; px.fillRect(0, 0, pc.width, pc.height);
+let color = "#000000", erasing = false, stampMode = false, drawing = false, last = null;
+const COLORS = ["#000000", "#ffffff", "#e63946", "#f77f00", "#fcd34d", "#2a9d3f", "#1d9bf0", "#7b2cbf", "#ff69b4", "#8b5a2b"];
+COLORS.forEach(c => {
+  const s = document.createElement("span");
+  s.className = "sw" + (c === color ? " on" : ""); s.style.background = c;
+  s.onclick = () => { color = c; erasing = stampMode = false;
+    document.querySelectorAll(".sw").forEach(x => x.classList.toggle("on", x === s)); };
+  $("swatches").appendChild(s);
+});
+const openPaint = () => { paint.style.display = "flex"; };
+$("icon2").onclick = openPaint;
+$("icon2").onkeydown = e => { if (e.key === "Enter" || e.key === " ") openPaint(); };
+$("closePaint").onclick = () => { paint.style.display = "none"; pw.focus(); };
+paint.onclick = e => { if (e.target === paint) { paint.style.display = "none"; pw.focus(); } };
+$("eraser").onclick = () => { erasing = true; stampMode = false; };
+$("stamp").onclick = () => { stampMode = true; erasing = false; };
+$("clear").onclick = () => { px.fillStyle = "#fff"; px.fillRect(0, 0, pc.width, pc.height); };
+$("save").onclick = () => { const a = document.createElement("a"); a.download = "my-art.png"; a.href = pc.toDataURL(); a.click(); };
+function pos(e) { const r = pc.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * pc.width / r.width, y: (e.clientY - r.top) * pc.height / r.height }; }
+pc.onpointerdown = e => {
+  pc.setPointerCapture(e.pointerId); const p = pos(e);
+  if (stampMode) { px.font = (+$("size").value * 4 + 20) + "px serif"; px.textAlign = "center";
+    px.textBaseline = "middle"; px.fillText("⭐", p.x, p.y); return; }
+  drawing = true; last = p; stroke(p, p);
+};
+pc.onpointermove = e => { if (drawing) { const p = pos(e); stroke(last, p); last = p; } };
+pc.onpointerup = pc.onpointercancel = () => { drawing = false; };
+function stroke(a, b) {
+  px.strokeStyle = erasing ? "#fff" : color; px.lineWidth = +$("size").value;
+  px.lineCap = px.lineJoin = "round"; px.beginPath(); px.moveTo(a.x, a.y); px.lineTo(b.x, b.y); px.stroke();
+}
+const msg = $("msg"), pw = $("pw");
+
+function say(text, cls) { msg.className = cls || ""; msg.textContent = text; }
+function plural(n) { return n + " attempt" + (n === 1 ? "" : "s"); }
+
+// ---- Goat bleat via WebAudio ----
+let ac;
+// iPad/Safari only allow audio after a touch: create and resume the audio context on every tap or key press
+function unlockAudio() {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        if (ac.state !== "running") ac.resume(); } catch (e) {}
+}
+addEventListener("pointerdown", unlockAudio, true);
+addEventListener("keydown", unlockAudio, true);
+function bleat(pitch = 1) {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  const t = ac.currentTime, o = ac.createOscillator(), lfo = ac.createOscillator();
+  const lg = ac.createGain(), g = ac.createGain(), f = ac.createBiquadFilter();
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(420 * pitch, t);
+  o.frequency.linearRampToValueAtTime(330 * pitch, t + 0.9);
+  lfo.frequency.value = 26; lg.gain.value = 40 * pitch;   // the warbly "maaa"
+  lfo.connect(lg); lg.connect(o.frequency);
+  f.type = "bandpass"; f.Q.value = 3;
+  f.frequency.setValueAtTime(900, t); f.frequency.linearRampToValueAtTime(1500, t + 0.3);
+  f.frequency.linearRampToValueAtTime(800, t + 0.9);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.6, t + 0.05);
+  g.gain.linearRampToValueAtTime(0, t + 1);
+  o.connect(f); f.connect(g); g.connect(ac.destination);
+  o.start(t); lfo.start(t); o.stop(t + 1); lfo.stop(t + 1);
+}
+function fanfare() {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  [523, 659, 784, 1047, 784, 1047].forEach((fr, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.15;
+    o.type = "square"; o.frequency.value = fr;
+    g.gain.setValueAtTime(0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.3);
+  });
+}
+
+// ---- Confetti ----
+const cv = $("c"), cx = cv.getContext("2d"); let bits = [], run = false;
+function resize() { cv.width = innerWidth; cv.height = innerHeight; } resize(); addEventListener("resize", resize);
+function confetti() {
+  for (let i = 0; i < 300; i++) bits.push({
+    x: Math.random() * cv.width, y: -20 - Math.random() * cv.height, s: 6 + Math.random() * 8,
+    v: 2 + Math.random() * 4, r: Math.random() * 6, h: Math.random() * 360 });
+}
+// Snowflakes fall on every screen; confetti joins them on the win screen
+const flakes = Array.from({ length: 120 }, () => ({
+  x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1.5 + Math.random() * 3.5,
+  v: 0.6 + Math.random() * 1.4, p: Math.random() * 6 }));
+function snow() {
+  cx.fillStyle = "rgba(255,255,255,.85)";
+  flakes.forEach(f => {
+    f.y += f.v; f.p += 0.02; f.x += Math.sin(f.p) * 0.6;
+    if (f.y > cv.height + 5) { f.y = -5; f.x = Math.random() * cv.width; }
+    cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.283); cx.fill();
+  });
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  snow();
+  bits.forEach(b => { b.y += b.v; b.r += 0.1; b.x += Math.sin(b.r);
+    if (b.y > cv.height) { b.y = -10; b.x = Math.random() * cv.width; }
+    cx.fillStyle = `hsl(${b.h},90%,60%)`; cx.fillRect(b.x, b.y, b.s, b.s * .6); });
+  requestAnimationFrame(tick);
+}
+tick();
+
+function win() {
+  $("login").style.display = "none"; $("win").style.display = "flex";
+  fanfare(); setTimeout(() => bleat(1), 700); setTimeout(() => bleat(1.3), 1800);
+  confetti();
+}
+$("goat").onclick = () => bleat(0.8 + Math.random() * 0.6);
+
+// ---- Login logic ----
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const guess = pw.value.trim().toUpperCase();
+  pw.value = "";
+  if (!guess) return;
+
+  // Once GOAT is locked in, the input holds only the final digit
+  const full = goatFound ? PASSWORD + guess : guess;
+  if (full === PASSWORD + DIGIT) return win();
+
+  // Guessed GOAT -> fake success, lock the letters, then the "policy" error
+  const isGoat = !goatFound && guess === PASSWORD;
+  if (isGoat) {
+    goatFound = true;
+    attempts = Math.max(attempts, MIN_AFTER_GOAT + 1);  // be kind: enough tries for 0-9
+    $("login").classList.add("locked");
+    $("lock").style.display = "block";
+    pw.maxLength = 1; pw.placeholder = "?"; pw.style.letterSpacing = "0";
+  }
+  attempts--;
+  bleat(isGoat ? 1 : 0.6);
+
+  if (attempts <= 0) {          // never actually lock the kids out on Christmas
+    attempts = MIN_AFTER_GOAT;
+    say("Too many failed attempts... lockout cancelled by Santa. " + plural(attempts) + " remain.", "warn");
+  } else if (isGoat) {
+    say("Correct password detected....error. Password policy requires a single digit. " + plural(attempts) + " remain.", "warn");
+  } else {
+    say("Incorrect password, " + plural(attempts) + " remaining.", "bad");
+  }
+  const w = $("login"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+});
+</script>
+</body>
+</html>
