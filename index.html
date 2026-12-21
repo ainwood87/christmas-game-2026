@@ -240,10 +240,10 @@ const pizzaWin = $("pizza"), pz = $("pz"), pg = pz.getContext("2d");
 const LANES = [78, 112, 146], SKINS = ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac"];
 const SHIRTS = ["#3a86ff", "#8338ec", "#06a77d", "#ff7b00", "#d62828", "#2b2d42", "#ff69b4"];
 let pizzaOn = false, pzLast = 0, chefX = 160, chefDir = 0, folks = [], slices = [], splats = [], spawnT = 0.5, cooldown = 0, faces = 0, pzSteps = 0, eatT = 0, eatenPz = 0;
-function openPizza() { pizzaWin.style.display = "flex"; pizzaOn = true; pw.blur(); pzLast = performance.now(); requestAnimationFrame(pizzaLoop); }
+function openPizza() { if (pizzaOn) return; document.activeElement && document.activeElement.blur(); pizzaWin.style.display = "flex"; pizzaOn = true; pw.blur(); pzLast = performance.now(); requestAnimationFrame(pizzaLoop); }
 function closePizza() { pizzaOn = false; chefDir = 0; pizzaWin.style.display = "none"; }
 $("icon4").onclick = openPizza;
-$("icon4").onkeydown = e => { if (e.key === "Enter" || e.key === " ") openPizza(); };
+$("icon4").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openPizza(); } };
 $("closePizza").onclick = () => { closePizza(); pw.focus(); };
 pizzaWin.onclick = e => { if (e.target === pizzaWin) { closePizza(); pw.focus(); } };
 function eatPizza() {
@@ -424,11 +424,11 @@ function drawChef() {
     if (dd < 22) { p.x = ROD.x + dx / (dd || 1) * 22; p.y = ROD.y + dy / (dd || 1) * 22; }
   }
 
-  function open() { win.style.display = "flex"; on = true; pw.blur(); last = performance.now(); if (!fishes.length) reset(); else say(); requestAnimationFrame(loop); }
+  function open() { if (on) return; document.activeElement && document.activeElement.blur(); win.style.display = "flex"; on = true; pw.blur(); last = performance.now(); if (!fishes.length) reset(); else say(); requestAnimationFrame(loop); }
   function close() { on = false; keys = {}; btnPtrs = 0; ptrMode = {}; win.style.display = "none"; }
   window.closeFish = close;
   $("icon5").onclick = open;
-  $("icon5").onkeydown = e => { if (e.key === "Enter" || e.key === " ") open(); };
+  $("icon5").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); open(); } };
   $("closeFish").onclick = () => { close(); pw.focus(); };
   win.onclick = e => { if (e.target === win) { close(); pw.focus(); } };
 
@@ -702,11 +702,11 @@ function drawChef() {
       t: 2.6 + Math.random(), txt: sg.e[i % sg.e.length], sz: 18 + Math.random() * 18, ph: Math.random() * 6 });
   }
 
-  function open() { win.style.display = "flex"; on = true; pw.blur(); last = performance.now(); requestAnimationFrame(loop); }
+  function open() { if (on) return; document.activeElement && document.activeElement.blur(); win.style.display = "flex"; on = true; pw.blur(); last = performance.now(); requestAnimationFrame(loop); }
   function close() { on = false; Object.keys(voices).forEach(noteOff); ptr = {}; pbend = {}; kbDir = 0; win.style.display = "none"; }
   window.closeOcarina = close;
   $("icon6").onclick = open;
-  $("icon6").onkeydown = e => { if (e.key === "Enter" || e.key === " ") open(); };
+  $("icon6").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); open(); } };
   $("closeOcarina").onclick = () => { close(); pw.focus(); };
   win.onclick = e => { if (e.target === win) { close(); pw.focus(); } };
 
@@ -871,13 +871,14 @@ function advance() {
   else if (sstate === "fail") { startLevel(); setScreen("ready"); }
 }
 function openSheep() {
+  if (sheepOn) return; document.activeElement && document.activeElement.blur(); 
   sheepWin.style.display = "flex"; sheepOn = true; pw.blur(); lastT = performance.now();
   if (sstate !== "play") screenT = 0; else musicStart();
   requestAnimationFrame(sheepLoop);
 }
 function closeSheep() { sheepOn = false; musicStop(); sheepWin.style.display = "none"; }
 $("icon3").onclick = openSheep;
-$("icon3").onkeydown = e => { if (e.key === "Enter" || e.key === " ") openSheep(); };
+$("icon3").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openSheep(); } };
 $("closeSheep").onclick = () => { closeSheep(); pw.focus(); };
 sheepWin.onclick = e => { if (e.target === sheepWin) { closeSheep(); pw.focus(); } };
 const KEYMAP = { ArrowUp: "u", w: "u", ArrowDown: "d", s: "d", ArrowLeft: "l", a: "l", ArrowRight: "r", d: "r" };
@@ -1038,7 +1039,7 @@ COLORS.forEach(c => {
 });
 const openPaint = () => { paint.style.display = "flex"; };
 $("icon2").onclick = openPaint;
-$("icon2").onkeydown = e => { if (e.key === "Enter" || e.key === " ") openPaint(); };
+$("icon2").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openPaint(); } };
 $("closePaint").onclick = () => { paint.style.display = "none"; pw.focus(); };
 paint.onclick = e => { if (e.target === paint) { paint.style.display = "none"; pw.focus(); } };
 $("eraser").onclick = () => { erasing = true; stampMode = false; };
