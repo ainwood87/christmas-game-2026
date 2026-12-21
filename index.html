@@ -71,6 +71,19 @@
   #icon5 .ico { font-size: 46px; }
   #fishHud { background: #21262d; padding: 8px 12px; font-size: 14px; text-align: left; }
   #fs { display: block; width: 100%; image-rendering: pixelated; touch-action: none; background: #4c9a2a; }
+  #icon6 { position: fixed; top: 20px; left: 120px; width: 90px; text-align: center; cursor: pointer;
+    font-size: 14px; padding: 6px; border-radius: 6px; user-select: none; }
+  #icon6:hover, #icon6:focus { background: #ffffff22; outline: none; }
+  #icon6 .ico { font-size: 46px; }
+  #ocHud { background: #21262d; padding: 8px 12px; font-size: 14px; text-align: left; }
+  #ocHud button { margin: 0 0 0 8px; font-size: 12px; padding: 2px 8px; background: #30363d; }
+  #songbook { display: none; background: #161b22; padding: 8px 12px; font-size: 13px; max-height: 130px; overflow-y: auto;
+    text-align: left; columns: 2; column-gap: 24px; }
+  #songbook div { break-inside: avoid; margin-bottom: 4px; }
+  #songbook .got { color: #7ee787; }
+  #songbook .g { display: inline-block; min-width: 14px; text-align: center; font-weight: bold; color: #ffd23f; }
+  #songbook .g.a { color: #4aa3ff; }
+  #oc { display: block; width: 100%; background: #0b1530; touch-action: none; cursor: pointer; }
   #icon2 { position: fixed; top: 120px; left: 20px; width: 90px; text-align: center; cursor: pointer;
     font-size: 14px; padding: 6px; border-radius: 6px; user-select: none; }
   #icon2:hover, #icon2:focus { background: #ffffff22; outline: none; }
@@ -180,6 +193,18 @@
   </div>
 </div>
 
+<div id="icon6" class="dicon" title="Open Ocarina" tabindex="0" role="button">
+  <div class="ico">🎶</div><div>Ocarina.exe</div>
+</div>
+<div id="ocarina" class="overlay">
+  <div class="win" style="width:min(700px,96vw)">
+    <div class="bar"><span class="dot" style="background:#ff5f56;cursor:pointer" id="closeOcarina"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span><span class="t">Ocarina of Time</span></div>
+    <div id="ocHud">Arrow keys = C buttons &nbsp;|&nbsp; Space = A &nbsp;|&nbsp; or tap the buttons <button type="button" id="songBtn">&#128214; Songbook</button></div>
+    <div id="songbook"></div>
+    <canvas id="oc" width="640" height="360"></canvas>
+  </div>
+</div>
+
 <div id="win">
   <div id="goat" title="Maaaa!">🐐</div>
   <h2>ACCESS GRANTED!</h2>
@@ -208,7 +233,7 @@ $("icon").onclick = () => { note.style.display = "flex"; };
 $("icon").onkeydown = e => { if (e.key === "Enter" || e.key === " ") note.style.display = "flex"; };
 $("closeNote").onclick = () => { note.style.display = "none"; pw.focus(); };
 note.onclick = e => { if (e.target === note) { note.style.display = "none"; pw.focus(); } };
-addEventListener("keydown", e => { if (e.key === "Escape") { note.style.display = "none"; $("paint").style.display = "none"; closeSheep(); closePizza(); window.closeFish && window.closeFish(); } });
+addEventListener("keydown", e => { if (e.key === "Escape") { note.style.display = "none"; $("paint").style.display = "none"; closeSheep(); closePizza(); window.closeFish && window.closeFish(); window.closeOcarina && window.closeOcarina(); } });
 
 // ---- Pizza Face: throw pizza at customers outside Mamma Mia Pizza ----
 const pizzaWin = $("pizza"), pz = $("pz"), pg = pz.getContext("2d");
@@ -589,6 +614,168 @@ function drawChef() {
     g.fillStyle = "#b8963a"; g.fillRect(x - 5, fy - 36, 10, 1);
     g.strokeStyle = "#6b4a2b"; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 6, fy - 17); g.lineTo(ROD.x, ROD.y); g.stroke();   // rod
     g.fillStyle = "#e0ac69"; g.fillRect(x + 5, fy - 19, 3, 3);
+  }
+})();
+
+// ---- Ocarina of Time: a playable blue ocarina ----
+(function () {
+  const win = $("ocarina"), cv = $("oc"), g = cv.getContext("2d"), W = 640, H = 360;
+  // C buttons + A, with the real ocarina's pitches (D F A B D)
+  const BTNS = {
+    A:  { x: 500, y: 170, r: 34, label: "A", note: "D", f: 293.66, col: "#4aa3ff", key: " " },
+    CU: { x: 500, y: 92,  r: 30, label: "▲", note: "D", f: 587.33, col: "#ffd23f", key: "ArrowUp" },
+    CD: { x: 500, y: 248, r: 30, label: "▼", note: "F", f: 349.23, col: "#ffd23f", key: "ArrowDown" },
+    CL: { x: 418, y: 170, r: 30, label: "◀", note: "B", f: 493.88, col: "#ffd23f", key: "ArrowLeft" },
+    CR: { x: 582, y: 170, r: 30, label: "▶", note: "A", f: 440.0,  col: "#ffd23f", key: "ArrowRight" },
+  };
+  const SONGS = [
+    { n: "Zelda's Lullaby",     s: "CL CU CR CL CU CR",       e: ["✨", "👑", "💜"] },
+    { n: "Epona's Song",        s: "CU CL CR CU CL CR",       e: ["🐴", "🌾"] },
+    { n: "Saria's Song",        s: "CD CR CL CD CR CL",       e: ["🍃", "🌲", "💚"] },
+    { n: "Sun's Song",          s: "CR CD CU CR CD CU",       e: ["☀️", "✨"], flash: "#fff3a0" },
+    { n: "Song of Time",        s: "CR A CD CR A CD",         e: ["⏳", "🔷", "✨"], flash: "#9fd0ff" },
+    { n: "Song of Storms",      s: "A CD CU A CD CU",         e: ["🌧️", "⚡", "💧"], flash: "#dfe8ff" },
+    { n: "Minuet of Forest",    s: "A CU CL CR CL CR",        e: ["🍃", "🌳"] },
+    { n: "Bolero of Fire",      s: "CD A CD A CR CD CR CD",   e: ["🔥", "🌋"] },
+    { n: "Serenade of Water",   s: "A CD CR CR CL",           e: ["💧", "🌊"] },
+    { n: "Requiem of Spirit",   s: "A CD A CR CD A",          e: ["🏜️", "👻"] },
+    { n: "Nocturne of Shadow",  s: "CL CR CR A CL CR CD",     e: ["🦇", "💀"] },
+    { n: "Prelude of Light",    s: "CU CR CU CR CL CU",       e: ["🌟", "✨"], flash: "#fff3a0" },
+  ].map(x => ({ ...x, seq: x.s.split(" ") })).sort((a, b) => b.seq.length - a.seq.length);
+
+  let on = false, last = 0, t = 0, out = null, voices = {}, ptr = {}, hist = [], lastNote = 0, banner = null, flash = null, parts = [], learned = new Set();
+  const GLYPH = { A: "A", CU: "▲", CD: "▼", CL: "◀", CR: "▶" };
+  const stars = Array.from({ length: 60 }, (_, i) => ({ x: (i * 97) % W, y: (i * 53) % 190, p: i }));
+
+  // songbook list
+  const sb = $("songbook");
+  SONGS.slice().sort((a, b) => a.n < b.n ? -1 : 1).forEach(sg => {
+    const d = document.createElement("div"); d.dataset.n = sg.n;
+    d.innerHTML = sg.n + " &nbsp;" + sg.seq.map(k => '<span class="g' + (k === "A" ? " a" : "") + '">' + GLYPH[k] + "</span>").join("");
+    sb.appendChild(d);
+  });
+  $("songBtn").onclick = () => { sb.style.display = sb.style.display === "block" ? "none" : "block"; $("songBtn").blur(); };
+
+  function chain() {
+    unlockAudio(); if (!ac) return null;
+    if (!out) {                                   // dry signal plus a soft echo, like a temple
+      out = ac.createGain(); out.gain.value = 0.8;
+      const d = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain();
+      d.delayTime.value = 0.24; fb.gain.value = 0.32; wet.gain.value = 0.4;
+      out.connect(ac.destination); out.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(ac.destination);
+    }
+    return out;
+  }
+  function noteOn(id) {
+    if (voices[id]) return;
+    const o = chain(); if (!o) return;
+    const tt = ac.currentTime, b = BTNS[id];
+    const o1 = ac.createOscillator(), o2 = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), g2 = ac.createGain(), env = ac.createGain();
+    o1.type = "sine"; o1.frequency.value = b.f; o2.type = "triangle"; o2.frequency.value = b.f * 2; g2.gain.value = 0.08;
+    lfo.frequency.value = 5.2; lg.gain.value = 2.2; lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency);
+    env.gain.setValueAtTime(0.0001, tt); env.gain.exponentialRampToValueAtTime(0.35, tt + 0.05);
+    o1.connect(env); o2.connect(g2); g2.connect(env); env.connect(o);
+    o1.start(tt); o2.start(tt); lfo.start(tt);
+    voices[id] = { o1, o2, lfo, env };
+    // song recognition
+    const now = performance.now(); if (now - lastNote > 2500) hist = []; lastNote = now;
+    hist.push(id); if (hist.length > 8) hist.shift();
+    const hit = SONGS.find(sg => sg.seq.length <= hist.length && sg.seq.every((k, i) => hist[hist.length - sg.seq.length + i] === k));
+    if (hit) setTimeout(() => learn(hit), 450);
+  }
+  function noteOff(id) {
+    const v = voices[id]; if (!v) return; delete voices[id];
+    const tt = ac.currentTime;
+    v.env.gain.cancelScheduledValues(tt); v.env.gain.setValueAtTime(Math.max(v.env.gain.value, 0.0001), tt);
+    v.env.gain.exponentialRampToValueAtTime(0.0001, tt + 0.18);
+    [v.o1, v.o2, v.lfo].forEach(o => o.stop(tt + 0.2));
+  }
+  function learn(sg) {
+    hist = []; learned.add(sg.n);
+    sb.querySelectorAll("div").forEach(d => { if (d.dataset.n === sg.n) d.classList.add("got"); });
+    banner = { text: sg.n, t: 3.4 }; if (sg.flash) flash = { c: sg.flash, t: 1.2 };
+    [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => {
+      const o = chain(); if (!o) return; const tt = ac.currentTime, os = ac.createOscillator(), e = ac.createGain();
+      os.type = "triangle"; os.frequency.value = f; e.gain.setValueAtTime(0.18, tt); e.gain.exponentialRampToValueAtTime(0.001, tt + 0.5);
+      os.connect(e); e.connect(o); os.start(tt); os.stop(tt + 0.5); }, i * 130));
+    for (let i = 0; i < 36; i++) parts.push({ x: Math.random() * W, y: H + 20 + Math.random() * 120, vy: -(50 + Math.random() * 90), vx: (Math.random() - 0.5) * 30,
+      t: 2.6 + Math.random(), txt: sg.e[i % sg.e.length], sz: 18 + Math.random() * 18, ph: Math.random() * 6 });
+  }
+
+  function open() { win.style.display = "flex"; on = true; pw.blur(); last = performance.now(); requestAnimationFrame(loop); }
+  function close() { on = false; Object.keys(voices).forEach(noteOff); ptr = {}; win.style.display = "none"; }
+  window.closeOcarina = close;
+  $("icon6").onclick = open;
+  $("icon6").onkeydown = e => { if (e.key === "Enter" || e.key === " ") open(); };
+  $("closeOcarina").onclick = () => { close(); pw.focus(); };
+  win.onclick = e => { if (e.target === win) { close(); pw.focus(); } };
+
+  const byKey = {}; Object.keys(BTNS).forEach(k => byKey[BTNS[k].key] = k);
+  addEventListener("keydown", e => { if (!on || e.repeat) return; const id = byKey[e.key]; if (id) { noteOn(id); e.preventDefault(); } });
+  addEventListener("keyup", e => { const id = byKey[e.key]; if (id) noteOff(id); });
+  function hitBtn(e) {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+    return Object.keys(BTNS).find(k => Math.hypot(x - BTNS[k].x, y - BTNS[k].y) < BTNS[k].r + 6);
+  }
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); const id = hitBtn(e); if (id) { ptr[e.pointerId] = id; noteOn(id); } };
+  const up = e => { const id = ptr[e.pointerId]; if (id) { delete ptr[e.pointerId]; if (!Object.values(ptr).includes(id)) noteOff(id); } };
+  cv.onpointerup = cv.onpointercancel = up;
+
+  function loop(now) {
+    if (!on) return;
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now; t += dt;
+    if (banner && (banner.t -= dt) <= 0) banner = null;
+    if (flash && (flash.t -= dt) <= 0) flash = null;
+    // ♪ drift out of the ocarina while notes play
+    Object.keys(voices).forEach(id => { if (Math.random() < dt * 14) parts.push({ x: 303, y: 136, vx: 20 + Math.random() * 50, vy: -30 - Math.random() * 40, t: 1.4, txt: "♪", col: BTNS[id].col, sz: 18, ph: Math.random() * 6 }); });
+    parts.forEach(q => { q.x += (q.vx + Math.sin(t * 3 + q.ph) * 12) * dt; q.y += q.vy * dt; q.t -= dt; }); parts = parts.filter(q => q.t > 0);
+    draw(); requestAnimationFrame(loop);
+  }
+  function draw() {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#08122e"); gr.addColorStop(0.6, "#1b3566"); gr.addColorStop(1, "#27502a");
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    stars.forEach(s => { g.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 1.5 + s.p)); g.fillStyle = "#fff"; g.fillRect(s.x, s.y, 2, 2); }); g.globalAlpha = 1;
+    g.fillStyle = "#1f4222"; g.fillRect(0, 300, W, 60);
+    if (flash) { g.globalAlpha = Math.min(0.6, flash.t); g.fillStyle = flash.c; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+    drawOcarina();
+    Object.keys(BTNS).forEach(id => {
+      const b = BTNS[id], down = !!voices[id];
+      g.beginPath(); g.arc(b.x, b.y + (down ? 3 : 0), b.r, 0, 6.283);
+      g.fillStyle = down ? "#fff" : b.col; g.shadowColor = b.col; g.shadowBlur = down ? 26 : 0; g.fill(); g.shadowBlur = 0;
+      g.lineWidth = 3; g.strokeStyle = "#0008"; g.stroke();
+      g.fillStyle = down ? b.col : "#1b1b1b"; g.font = "bold " + (id === "A" ? 30 : 24) + "px monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(b.label, b.x, b.y + (down ? 3 : 1));
+      g.fillStyle = "#fffc"; g.font = "bold 12px monospace"; g.fillText(b.note, b.x, b.y + b.r + 12);
+    });
+    // recent notes
+    const n = hist.length, x0 = 190 - (n - 1) * 17;
+    hist.forEach((id, i) => { g.globalAlpha = 0.4 + 0.6 * (i + 1) / n; g.fillStyle = BTNS[id].col; g.beginPath(); g.arc(x0 + i * 34, 326, 13, 0, 6.283); g.fill();
+      g.fillStyle = "#111"; g.font = "bold 14px monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(BTNS[id].label, x0 + i * 34, 327); }); g.globalAlpha = 1;
+    parts.forEach(q => { g.globalAlpha = Math.min(1, q.t); g.font = q.sz + "px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = q.col || "#fff"; g.fillText(q.txt, q.x, q.y); }); g.globalAlpha = 1;
+    if (banner) {
+      g.globalAlpha = Math.min(1, banner.t); g.font = "bold 34px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "#000a"; g.fillText(banner.text, 322, 42); g.fillStyle = "#ffe27a"; g.shadowColor = "#ffd23f"; g.shadowBlur = 16; g.fillText(banner.text, 320, 40); g.shadowBlur = 0; g.globalAlpha = 1;
+    }
+  }
+  function tri(cx, cy, s, col) { g.fillStyle = col; g.beginPath(); g.moveTo(cx, cy - s); g.lineTo(cx - s, cy + s * 0.8); g.lineTo(cx + s, cy + s * 0.8); g.closePath(); g.fill(); }
+  function drawOcarina() {
+    const playing = Object.keys(voices).length > 0, bob = Math.sin(t * 2) * 3 + (playing ? Math.sin(t * 18) * 1.5 : 0);
+    g.save(); g.translate(190, 195 + bob); g.rotate(-0.45);
+    if (playing) { g.shadowColor = "#6fb3ff"; g.shadowBlur = 30; }
+    // mouthpiece
+    g.fillStyle = "#1f56b8"; g.beginPath(); g.roundRect(70, -17, 62, 34, 12); g.fill();
+    g.fillStyle = "#0a1d4d"; g.beginPath(); g.roundRect(118, -8, 12, 16, 4); g.fill();
+    // body
+    const bg = g.createRadialGradient(-35, -30, 8, 0, 0, 105); bg.addColorStop(0, "#8cc4ff"); bg.addColorStop(0.5, "#2f6fd0"); bg.addColorStop(1, "#123a8f");
+    g.fillStyle = bg; g.beginPath(); g.ellipse(0, 0, 98, 58, 0, 0, 6.283); g.fill(); g.shadowBlur = 0;
+    g.lineWidth = 4; g.strokeStyle = "#0b2a6b"; g.stroke();
+    // finger holes
+    g.fillStyle = "#0a1d4d"; [[-58, -8], [-24, -26], [14, -28], [50, -12], [-8, 8]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 8, 0, 6.283); g.fill(); });
+    // Triforce
+    const gold = "#ffd23f"; tri(0, 28, 11, gold); tri(-11, 48 - 6, 11, gold); tri(11, 48 - 6, 11, gold);
+    g.fillStyle = "#ffffff30"; g.beginPath(); g.ellipse(-38, -30, 30, 12, -0.3, 0, 6.283); g.fill();
+    g.restore();
   }
 })();
 
