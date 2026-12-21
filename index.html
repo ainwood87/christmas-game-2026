@@ -199,7 +199,7 @@
 <div id="ocarina" class="overlay">
   <div class="win" style="width:min(700px,96vw)">
     <div class="bar"><span class="dot" style="background:#ff5f56;cursor:pointer" id="closeOcarina"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span><span class="t">Ocarina of Time</span></div>
-    <div id="ocHud">Arrow keys = C buttons &nbsp;|&nbsp; Space = A &nbsp;|&nbsp; or tap the buttons <button type="button" id="songBtn">&#128214; Songbook</button></div>
+    <div id="ocHud">Arrows = C buttons &nbsp;|&nbsp; Space = A &nbsp;|&nbsp; W/S or slide a held finger = bend pitch <button type="button" id="songBtn">&#128214; Songbook</button></div>
     <div id="songbook"></div>
     <canvas id="oc" width="640" height="360"></canvas>
   </div>
@@ -643,7 +643,7 @@ function drawChef() {
     { n: "Prelude of Light",    s: "CU CR CU CR CL CU",       e: ["🌟", "✨"], flash: "#fff3a0" },
   ].map(x => ({ ...x, seq: x.s.split(" ") })).sort((a, b) => b.seq.length - a.seq.length);
 
-  let on = false, last = 0, t = 0, out = null, voices = {}, ptr = {}, hist = [], lastNote = 0, banner = null, flash = null, parts = [], learned = new Set();
+  let on = false, last = 0, t = 0, out = null, voices = {}, ptr = {}, pbend = {}, kbDir = 0, bendNow = 0, hist = [], lastNote = 0, banner = null, flash = null, parts = [], learned = new Set();
   const GLYPH = { A: "A", CU: "▲", CD: "▼", CL: "◀", CR: "▶" };
   const stars = Array.from({ length: 60 }, (_, i) => ({ x: (i * 97) % W, y: (i * 53) % 190, p: i }));
 
@@ -676,7 +676,7 @@ function drawChef() {
     env.gain.setValueAtTime(0.0001, tt); env.gain.exponentialRampToValueAtTime(0.35, tt + 0.05);
     o1.connect(env); o2.connect(g2); g2.connect(env); env.connect(o);
     o1.start(tt); o2.start(tt); lfo.start(tt);
-    voices[id] = { o1, o2, lfo, env };
+    voices[id] = { o1, o2, lfo, env, bend: 0 };
     // song recognition
     const now = performance.now(); if (now - lastNote > 2500) hist = []; lastNote = now;
     hist.push(id); if (hist.length > 8) hist.shift();
@@ -703,7 +703,7 @@ function drawChef() {
   }
 
   function open() { win.style.display = "flex"; on = true; pw.blur(); last = performance.now(); requestAnimationFrame(loop); }
-  function close() { on = false; Object.keys(voices).forEach(noteOff); ptr = {}; win.style.display = "none"; }
+  function close() { on = false; Object.keys(voices).forEach(noteOff); ptr = {}; pbend = {}; kbDir = 0; win.style.display = "none"; }
   window.closeOcarina = close;
   $("icon6").onclick = open;
   $("icon6").onkeydown = e => { if (e.key === "Enter" || e.key === " ") open(); };
@@ -711,19 +711,33 @@ function drawChef() {
   win.onclick = e => { if (e.target === win) { close(); pw.focus(); } };
 
   const byKey = {}; Object.keys(BTNS).forEach(k => byKey[BTNS[k].key] = k);
+  const BEND_KEYS = { w: 1, s: -1 };
+  addEventListener("keydown", e => { if (on && BEND_KEYS[e.key.toLowerCase()]) { kbDir = BEND_KEYS[e.key.toLowerCase()]; e.preventDefault(); } });
+  addEventListener("keyup", e => { const d = BEND_KEYS[e.key.toLowerCase()]; if (d && kbDir === d) kbDir = 0; });
   addEventListener("keydown", e => { if (!on || e.repeat) return; const id = byKey[e.key]; if (id) { noteOn(id); e.preventDefault(); } });
   addEventListener("keyup", e => { const id = byKey[e.key]; if (id) noteOff(id); });
   function hitBtn(e) {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
     return Object.keys(BTNS).find(k => Math.hypot(x - BTNS[k].x, y - BTNS[k].y) < BTNS[k].r + 6);
   }
-  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); const id = hitBtn(e); if (id) { ptr[e.pointerId] = id; noteOn(id); } };
-  const up = e => { const id = ptr[e.pointerId]; if (id) { delete ptr[e.pointerId]; if (!Object.values(ptr).includes(id)) noteOff(id); } };
+  const cy = e => { const r = cv.getBoundingClientRect(); return (e.clientY - r.top) * H / r.height; };
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); const id = hitBtn(e); if (id) { ptr[e.pointerId] = { id, y0: cy(e) }; noteOn(id); } };
+  // sliding a held finger/mouse up or down bends that note by up to 2 semitones
+  cv.onpointermove = e => { const p = ptr[e.pointerId]; if (p) pbend[p.id] = Math.max(-2, Math.min(2, (p.y0 - cy(e)) / 35)); };
+  const up = e => { const p = ptr[e.pointerId]; if (p) { delete ptr[e.pointerId]; if (!Object.values(ptr).some(q => q.id === p.id)) { delete pbend[p.id]; noteOff(p.id); } } };
   cv.onpointerup = cv.onpointercancel = up;
 
   function loop(now) {
     if (!on) return;
     const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now; t += dt;
+    // ease each held note toward its bend target (finger slide wins over W/S)
+    let sum = 0, cnt = 0;
+    Object.keys(voices).forEach(id => {
+      const v = voices[id], tg = pbend[id] !== undefined ? pbend[id] : kbDir * 2;
+      v.bend += (tg - v.bend) * Math.min(1, dt * 14);
+      const f = BTNS[id].f * Math.pow(2, v.bend / 12); v.o1.frequency.value = f; v.o2.frequency.value = f * 2; sum += v.bend; cnt++;
+    });
+    bendNow = cnt ? sum / cnt : bendNow * Math.max(0, 1 - dt * 10);
     if (banner && (banner.t -= dt) <= 0) banner = null;
     if (flash && (flash.t -= dt) <= 0) flash = null;
     // ♪ drift out of the ocarina while notes play
@@ -747,6 +761,12 @@ function drawChef() {
       g.fillText(b.label, b.x, b.y + (down ? 3 : 1));
       g.fillStyle = "#fffc"; g.font = "bold 12px monospace"; g.fillText(b.note, b.x, b.y + b.r + 12);
     });
+    // pitch meter
+    if (Object.keys(voices).length || Math.abs(bendNow) > 0.02) {
+      g.fillStyle = "#0008"; g.fillRect(26, 90, 14, 160); g.fillStyle = "#ffffff55"; g.fillRect(24, 169, 18, 2);
+      g.fillStyle = "#6fb3ff"; g.beginPath(); g.arc(33, 170 - bendNow * 38, 8, 0, 6.283); g.fill();
+      g.fillStyle = "#fffc"; g.font = "bold 11px monospace"; g.textAlign = "center"; g.fillText("BEND", 33, 80);
+    }
     // recent notes
     const n = hist.length, x0 = 190 - (n - 1) * 17;
     hist.forEach((id, i) => { g.globalAlpha = 0.4 + 0.6 * (i + 1) / n; g.fillStyle = BTNS[id].col; g.beginPath(); g.arc(x0 + i * 34, 326, 13, 0, 6.283); g.fill();
@@ -761,7 +781,7 @@ function drawChef() {
   function tri(cx, cy, s, col) { g.fillStyle = col; g.beginPath(); g.moveTo(cx, cy - s); g.lineTo(cx - s, cy + s * 0.8); g.lineTo(cx + s, cy + s * 0.8); g.closePath(); g.fill(); }
   function drawOcarina() {
     const playing = Object.keys(voices).length > 0, bob = Math.sin(t * 2) * 3 + (playing ? Math.sin(t * 18) * 1.5 : 0);
-    g.save(); g.translate(190, 195 + bob); g.rotate(-0.45);
+    g.save(); g.translate(190, 195 + bob - bendNow * 6); g.rotate(-0.45 - bendNow * 0.06);
     if (playing) { g.shadowColor = "#6fb3ff"; g.shadowBlur = 30; }
     // mouthpiece
     g.fillStyle = "#1f56b8"; g.beginPath(); g.roundRect(70, -17, 62, 34, 12); g.fill();
